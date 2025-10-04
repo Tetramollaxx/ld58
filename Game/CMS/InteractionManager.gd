@@ -26,6 +26,8 @@ func _on_node_added(n: Node):
 	if n.has_meta("Interaction") and n.get_meta("Interaction"):
 		if !_has(n):
 			_interactions.append(weakref(n))
+	if n is AnimationPlayer:
+		return
 	var props := n.get_property_list()
 	for p in props:
 		var value = n.get(p.name)

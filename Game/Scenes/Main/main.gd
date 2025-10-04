@@ -26,7 +26,7 @@ func _ready():
 	G.main = self
 	
 	TotalWorth = 5
-	GoalWorth = 10
+	GoalWorth = 10 * (G.RoundCount + 1)
 	
 	if G.ShowTutorial:
 		Tutorial()
@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 
 
 func AddRandomCard():
-	AddCard(G.PlayerDeck.pick_random(), hand, Vector2(300,1450))
+	AddCard(G.PlayerDeck.pick_random(), hand, Vector2(0,1450))
 
 func AddCard(path : String, area : CardArea, pos : Vector2):
 	var res : EntityData = CMS.load_resource(path)
@@ -53,12 +53,17 @@ func AddCard(path : String, area : CardArea, pos : Vector2):
 	var card : Card = load("res://Game/Scenes/BaseCard/card.tscn").instantiate()
 	
 	card.data = res
+	card.data_path = path
 	
 	card.global_position = pos
 	%CardsContainer.add_child(card)
 	
-	
 	area.AddCard(card)
+
+
+func CreateDeck(area : CardArea):
+	for c in G.PlayerDeck:
+		AddCard(c, area, Vector2(0,1450))
 
 
 func Tutorial():
@@ -172,6 +177,10 @@ func VFXMoveText(text : String, from : Vector2, to : Vector2, time : float):
 
 
 func _on_play_button_pressed() -> void:
+	
+	if playing_area.Cards.size() <= 0:
+		return
+	
 	G.PlayerCanInput = false
 	%PlayButton.disabled = true
 	%DeckButton.disabled = true
@@ -191,7 +200,82 @@ func _on_play_button_pressed() -> void:
 	
 	if TotalWorth >= GoalWorth:
 		MoveTables(1600)
+		GameWin()
 		return
 	
 	%PlayButton.disabled = false
 	%DeckButton.disabled = false
+
+
+func GameWin():
+	%GameWinScreen.show()
+	
+	%Hand.CanTake = false
+	%PlayingArea.CanTake = false
+	
+	%NewCards.CanTake = true
+	%NewCards.CanGive = true
+	
+	%NewChoosed.CanGive = true
+	%NewChoosed.CanTake = true
+	CreateDeck(%NewCards)
+	_check_continue_button()
+	
+
+
+func _check_continue_button():
+	while !continue_pressed:
+		
+		if %NewChoosed.Cards.size() < 1:
+			%ContinueButton.disabled = true
+		else:
+			%ContinueButton.disabled = false
+		
+		await get_tree().process_frame
+
+var continue_pressed : bool = false
+func _on_continue_button_pressed() -> void:
+	if continue_pressed:
+		return
+	G.AddToDeck(%NewChoosed.Cards[0].data_path)
+	continue_pressed = true
+	G.RoundCount +=1
+	
+	await G.Await(0.2)
+	await (%NewChoosed.Cards[0] as Card).VFXCardJump()
+	await G.Await(0.1)
+	%SceneTransitionPlayer.play_backwards("Intro")
+	
+	await G.Await(1.0)
+	for c in %CardsContainer.get_children():
+		c.graphics.global_position.x = 100000
+	%NewChoosed.FreeCards()
+	%NewCards.FreeCards()
+	%GameWinScreen.hide()
+	
+	
+	%SceneTransitionPlayer.play("Intro")
+	
+	await %SceneTransitionPlayer.animation_finished
+	
+	%TutorialPlayer.play("Tutorial4")
+	await %TutorialPlayer.animation_finished
+	if G.ShowTutorial:
+		await ShowDialogue("I saw you took a new card...", 1)
+		await ShowDialogue("It's not that simple, I require 1 card from you", 1)
+	
+	CreateDeck(%DeckDeleteShow)
+	
+
+
+func _on_selected_to_delete_add_card(_c: Card) -> void:
+	
+	G.DelFromDeck(_c.data_path)
+	
+	await G.Await(0.4)
+	
+	%SceneTransitionPlayer.play_backwards("Intro")
+	await %SceneTransitionPlayer.animation_finished
+	
+	G.ShowTutorial = false
+	get_tree().reload_current_scene()

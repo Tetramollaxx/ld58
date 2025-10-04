@@ -7,6 +7,8 @@ class_name Card
 var cardArea : CardArea
 var old_rot : float
 
+var data_path : String
+
 @onready var graphics: Node2D = %Graphics
 @onready var fg: Sprite2D = %FG
 

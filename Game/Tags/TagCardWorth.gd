@@ -6,9 +6,9 @@ class_name TagCardWorth
 
 
 func OnEntityReady():
-	card_worth = randi_range(10, 255)
+	card_worth = randi_range(1, 5)
 	if entity_node is Card:
-		entity_node.fg.self_modulate.b -= card_worth / 255.0
+		entity_node.fg.self_modulate.b -= card_worth / 5.0
 
 func OnCardPlayed(card : Card):
 	if card == entity_node:

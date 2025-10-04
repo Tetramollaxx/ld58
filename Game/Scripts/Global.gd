@@ -11,12 +11,15 @@ var cursor : Cursor
 #player
 var PlayerCanInput : bool = true
 
-var ShowTutorial : bool = true
+var ShowTutorial : bool = false
 
 var RoundCount : int = 0
 
 var PlayerDeck : Array[String] = [
-	"res://Game/Cards/RegularMan.tres"
+	"res://Game/Cards/RegularMan.tres",
+	"res://Game/Cards/RegularMan.tres",
+	"res://Game/Cards/RegularMan.tres",
+	"res://Game/Cards/RegularMan.tres",
 ]
 
 
@@ -33,6 +36,15 @@ func NewTween():
 	#_kill_on_end(t)
 	return t
 
+
+func DelFromDeck(path : String):
+	for i in PlayerDeck.size():
+		if PlayerDeck[i] == path:
+			PlayerDeck.remove_at(i)
+			break
+
+func AddToDeck(path : String):
+	PlayerDeck.append(path)
 
 #func _kill_on_end(t : Tween):
 	#await t.finished

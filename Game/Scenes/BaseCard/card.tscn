@@ -73,7 +73,7 @@ unique_name_in_owner = true
 
 [node name="Follower" type="Node2D" parent="Container/Graphics" node_paths=PackedStringArray("TargetNode")]
 script = ExtResource("2_d8v5o")
-Acceleration = 2000.0
+Acceleration = 2500.0
 RotationScale = 0.2
 TargetNode = NodePath("../../..")
 
@@ -108,7 +108,7 @@ texture = ExtResource("7_cvdbn")
 [node name="Follower2" type="Node2D" parent="Container/Graphics" node_paths=PackedStringArray("TargetNode")]
 scale = Vector2(1.165, 1.165)
 script = ExtResource("2_d8v5o")
-Acceleration = 1800.0
+Acceleration = 2300.0
 RotationScale = 0.15
 TargetNode = NodePath("../../..")
 
