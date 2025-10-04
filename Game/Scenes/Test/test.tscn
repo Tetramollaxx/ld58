@@ -1,0 +1,58 @@
+[gd_scene load_steps=7 format=3 uid="uid://dkt6u122rhy3w"]
+
+[ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="1_216j2"]
+[ext_resource type="Script" uid="uid://355jqu55k0vq" path="res://Game/Scenes/Test/test.gd" id="1_kde0g"]
+[ext_resource type="Texture2D" uid="uid://il6p0axrt43m" path="res://icon.svg" id="2_cv1ir"]
+[ext_resource type="Script" uid="uid://2d04fvmol548" path="res://Game/Scripts/modulate_pulsation.gd" id="3_u4e8k"]
+[ext_resource type="Script" uid="uid://b2qpbpk6uwehj" path="res://Game/Scripts/mouse_follow.gd" id="4_cv1ir"]
+[ext_resource type="Script" uid="uid://cml4j8v7teqjv" path="res://Game/Scripts/ControlJumpFX.gd" id="6_ylh8e"]
+
+[node name="Test" type="Node2D"]
+script = ExtResource("1_kde0g")
+
+[node name="BG" type="Polygon2D" parent="."]
+position = Vector2(-14839.5, -19033.9)
+scale = Vector2(31.2846, 31.2846)
+color = Color(0.027451, 0, 0.0470588, 1)
+polygon = PackedVector2Array(-1208, -271, 2330, -266, 2291, 1528, -1350, 1462)
+metadata/_edit_lock_ = true
+
+[node name="Node2D" type="Node2D" parent="." node_paths=PackedStringArray("TargetNode")]
+position = Vector2(548, 361)
+script = ExtResource("1_216j2")
+Acceleration = 2000.0
+RotationScale = 0.2
+TargetNode = NodePath("../Marker2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D"]
+modulate = Color(0.834024, 0.830223, 0.629784, 1)
+scale = Vector2(1.28125, 1.95313)
+texture = ExtResource("2_cv1ir")
+script = ExtResource("3_u4e8k")
+From = Color(1, 1, 1, 1)
+To = Color(0.703325, 0.696531, 0.338254, 1)
+Freq = 3.0
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(548, 361)
+script = ExtResource("4_cv1ir")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+clip_contents = false
+offset_left = 334.0
+offset_top = 90.0
+offset_right = 755.0
+offset_bottom = 158.0
+theme_override_font_sizes/normal_font_size = 46
+bbcode_enabled = true
+text = "[wave] Test text, test text "
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("6_ylh8e")
+
+[node name="Timer" type="Timer" parent="."]
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

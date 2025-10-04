@@ -1,0 +1,770 @@
+[gd_scene load_steps=26 format=3 uid="uid://d37wdyoy7e1rk"]
+
+[ext_resource type="Script" uid="uid://g8tjgy4o08h0" path="res://Game/Scenes/Main/main.gd" id="1_dbmlb"]
+[ext_resource type="PackedScene" uid="uid://4iy14j25nhju" path="res://Game/Scenes/CardArea/card_area_2d.tscn" id="2_bgpyi"]
+[ext_resource type="PackedScene" uid="uid://7l14yfb2cyq5" path="res://Game/Scenes/BaseCard/card.tscn" id="2_ho74t"]
+[ext_resource type="PackedScene" uid="uid://6tup7vr3kskm" path="res://Game/Scenes/Cursor/cursor.tscn" id="2_toal5"]
+[ext_resource type="Texture2D" uid="uid://cklha6jkyf47l" path="res://Game/Graphics/Table.png" id="3_bgpyi"]
+[ext_resource type="Shader" uid="uid://du8cq7nxfdm63" path="res://Game/Shaders/noise_vignette.gdshader" id="3_toal5"]
+[ext_resource type="Shader" uid="uid://c75wnlhhbkbm3" path="res://Game/Shaders/white_noise_shader.gdshader" id="5_xffmy"]
+[ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="6_c30nr"]
+[ext_resource type="Texture2D" uid="uid://cup8eil5dm6x1" path="res://Game/Graphics/jar.png" id="8_rkksm"]
+[ext_resource type="FontFile" uid="uid://drbvm8g0cv38m" path="res://Game/Graphics/Fonts/CelticHand.ttf" id="8_t0f1v"]
+[ext_resource type="Texture2D" uid="uid://d4cvmcs7dxbj2" path="res://Game/Graphics/Man.png" id="9_iold2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bgpyi"]
+shader = ExtResource("3_toal5")
+shader_parameter/radius = 1.015
+shader_parameter/speed = 6.40400030419
+shader_parameter/effect_color = Color(0.11764706, 0, 0.25490198, 0)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_bgpyi"]
+load_path = "res://.godot/imported/Table.png-9eb7f70ed6bf29a9197a44925ac11c4f.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xffmy"]
+atlas = SubResource("CompressedTexture2D_bgpyi")
+region = Rect2(44, 39, 203, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lodxa"]
+atlas = ExtResource("3_bgpyi")
+region = Rect2(0, 0, 302, 47)
+
+[sub_resource type="Gradient" id="Gradient_bgpyi"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.16233766, 0.33766234, 0.48701298, 0.64935064, 0.7922078, 0.91558444)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.83766234, 0, 0, 0, 0.66233766, 0, 0, 0, 0.512987, 0, 0, 0, 0.27058825, 0, 0, 0, 0.09803922, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xffmy"]
+gradient = SubResource("Gradient_bgpyi")
+height = 128
+fill_from = Vector2(1, 1)
+
+[sub_resource type="Curve" id="Curve_lodxa"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.27272725, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2isxj"]
+size = Vector2(1312, 148)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c30nr"]
+size = Vector2(1536, 148)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lodxa"]
+shader = ExtResource("5_xffmy")
+shader_parameter/noise_scale = 20.0
+shader_parameter/grayscale = true
+shader_parameter/time_scale = 0.014000000665
+
+[sub_resource type="Animation" id="Animation_t0f1v"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tutorial/HelpText:visible_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("BG/TableContainer:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, 1126)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Collector:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, -242)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Collector/ArmTarget:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -20.775)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Collector/Node/ArmContainer:Acceleration")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [150.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Tutorial/Team/PlayerTeamates:skew")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Collector/Node/ArmContainer/Jar2:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Collector/Node/ArmContainer/Jar:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Tutorial/Team/PlayerTeamates:Acceleration")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Tutorial/Team:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Tutorial/Team:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-25.985, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_c30nr"]
+resource_name = "Tutorial1"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tutorial/HelpText:visible_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1, 1.7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("BG/TableContainer:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, 1126)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Collector:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, -242)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Collector/ArmTarget:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -20.775)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Tutorial/Team:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Tutorial/Team:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.8333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(-25.985, 0), Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_iold2"]
+resource_name = "Tutorial2"
+length = 8.0
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tutorial/HelpText:visible_ratio")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.03333336, 0.06666666),
+"transitions": PackedFloat32Array(1, 1e-05),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("BG/TableContainer:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, 1126)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Collector:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.13333333, 2.6333334, 3.2),
+"transitions": PackedFloat32Array(1, 0.29730183, 1),
+"update": 0,
+"values": [Vector2(960, -242), Vector2(960, -242), Vector2(960, 38.105)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Collector/ArmTarget:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 4.0333333, 4.6, 6, 6.5),
+"transitions": PackedFloat32Array(1, 0.32987696, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -258.02), Vector2(0, -258.02), Vector2(0, 250.885), Vector2(0, 250.88501), Vector2(0, -587.455)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Collector/Node/ArmContainer:Acceleration")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(2.0666666, 2.2999997, 6.6666665, 6.8666663),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [150.0, 1000.0, 1000.0, 150.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Tutorial/Team/PlayerTeamates:skew")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(5, 5.25, 5.5, 5.75, 6, 6.25, 6.5, 6.75, 7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Collector/Node/ArmContainer/Jar2:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(2.25),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Collector/Node/ArmContainer/Jar:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(2.25),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Tutorial/Team/PlayerTeamates:Acceleration")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(5.98, 6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1000.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_t0f1v"]
+_data = {
+&"RESET": SubResource("Animation_t0f1v"),
+&"Tutorial1": SubResource("Animation_c30nr"),
+&"Tutorial2": SubResource("Animation_iold2")
+}
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_dbmlb")
+
+[node name="Cursor" parent="." instance=ExtResource("2_toal5")]
+
+[node name="BG" type="Node2D" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="BG"]
+offset_left = -4789.0
+offset_top = -4689.0
+offset_right = 4733.0
+offset_bottom = 4833.0
+color = Color(0.033853274, 0.03385328, 0.033853255, 1)
+
+[node name="CollumsContainer2" type="Node2D" parent="BG"]
+modulate = Color(0.35906908, 0.35906908, 0.35906908, 1)
+position = Vector2(1026.0001, 51)
+scale = Vector2(0.715, 0.715)
+
+[node name="Collums" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.625, 1.625)
+color = Color(0.15487596, 0.154876, 0.15487596, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums2" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.645, 1.645)
+color = Color(0.2159017, 0.21590173, 0.21590167, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums3" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.66, 1.66)
+color = Color(0.15294118, 0.15294118, 0.15294118, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums4" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.68, 1.68)
+color = Color(0.21568628, 0.21568628, 0.21568628, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums5" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.695, 1.695)
+color = Color(0.15294118, 0.15294118, 0.15294118, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums6" type="Polygon2D" parent="BG/CollumsContainer2"]
+position = Vector2(0, 576)
+scale = Vector2(1.715, 1.715)
+color = Color(0.21568628, 0.21568628, 0.21568628, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.385803, 792.81006, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1137.1195, 851.49524, 1598.6489, 813.0294, 1600.9658, -182.4718, -451.0487, -224.94858, -723.67236, 769.00806)
+
+[node name="ColorRect2" type="ColorRect" parent="BG"]
+material = SubResource("ShaderMaterial_bgpyi")
+custom_minimum_size = Vector2(1920, 1080)
+offset_left = -177.77783
+offset_top = -100.0
+offset_right = 2097.7778
+offset_bottom = 1180.0
+metadata/_edit_lock_ = true
+
+[node name="TableContainer" type="Node2D" parent="BG"]
+position = Vector2(960, 1126)
+
+[node name="Table" type="Node2D" parent="BG/TableContainer"]
+position = Vector2(0, -204.52)
+
+[node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table"]
+modulate = Color(0.27058825, 0.69411767, 1, 1)
+position = Vector2(0, 412.535)
+scale = Vector2(6.3054185, 35.185184)
+texture = SubResource("AtlasTexture_xffmy")
+
+[node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table"]
+modulate = Color(0.27058825, 0.69411767, 1, 1)
+position = Vector2(0, -89.465)
+scale = Vector2(4.2648997, 3.81)
+texture = SubResource("AtlasTexture_lodxa")
+
+[node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table"]
+position = Vector2(-0.5000076, 155)
+scale = Vector2(19.984375, 4.265625)
+texture = SubResource("GradientTexture2D_xffmy")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="BG/TableContainer/Table"]
+position = Vector2(-11, 330)
+amount = 4
+lifetime = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(659.725, 1)
+gravity = Vector2(0, -400)
+orbit_velocity_min = -0.1
+orbit_velocity_max = 0.1
+angle_min = -720.0
+angle_max = 720.0
+scale_amount_min = 8.0
+scale_amount_max = 12.0
+scale_amount_curve = SubResource("Curve_lodxa")
+color = Color(0.68235296, 0.4, 0.27058825, 1)
+
+[node name="CardArea2D" parent="BG/TableContainer/Table" instance=ExtResource("2_bgpyi")]
+position = Vector2(0, -267)
+max_fan_angle = 0.0
+card_spacing = 190.225
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table/CardArea2D"]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_2isxj")
+
+[node name="Table2" type="Node2D" parent="BG/TableContainer"]
+position = Vector2(0, 236)
+scale = Vector2(1.205, 1)
+
+[node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table2"]
+modulate = Color(0.27058825, 0.69411767, 1, 1)
+position = Vector2(0, 412.535)
+scale = Vector2(6.3054185, 35.185184)
+texture = SubResource("AtlasTexture_xffmy")
+
+[node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table2"]
+modulate = Color(0.27058825, 0.69411767, 1, 1)
+position = Vector2(0, -89.465)
+scale = Vector2(4.2648997, 3.81)
+texture = SubResource("AtlasTexture_lodxa")
+
+[node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table2"]
+position = Vector2(-0.24795175, 223)
+scale = Vector2(20.00256, 4.265625)
+texture = SubResource("GradientTexture2D_xffmy")
+
+[node name="CardArea2D2" parent="BG/TableContainer/Table2" instance=ExtResource("2_bgpyi")]
+position = Vector2(0, -245.57501)
+scale = Vector2(0.82987547, 1)
+max_fan_angle = 0.0
+card_spacing = 250.49
+curve_y = 0.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table2/CardArea2D2"]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_c30nr")
+
+[node name="CollumsContainer" type="Node2D" parent="BG"]
+position = Vector2(1026.435, 0)
+
+[node name="Collums" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.625, 1.625)
+color = Color(0.15487596, 0.154876, 0.15487596, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums2" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.645, 1.645)
+color = Color(0.2159017, 0.21590173, 0.21590167, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums3" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.66, 1.66)
+color = Color(0.15294118, 0.15294118, 0.15294118, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums4" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.68, 1.68)
+color = Color(0.21568628, 0.21568628, 0.21568628, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums5" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.695, 1.695)
+color = Color(0.15294118, 0.15294118, 0.15294118, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collums6" type="Polygon2D" parent="BG/CollumsContainer"]
+position = Vector2(0, 576)
+scale = Vector2(1.715, 1.715)
+color = Color(0.21568628, 0.21568628, 0.21568628, 1)
+offset = Vector2(-624, -307.07693)
+polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+
+[node name="Collector" type="Node2D" parent="."]
+position = Vector2(960, -242)
+
+[node name="Polygon2D" type="Polygon2D" parent="Collector"]
+material = SubResource("ShaderMaterial_lodxa")
+position = Vector2(-9.820007, 116.185)
+scale = Vector2(0.79, 0.79)
+polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
+
+[node name="ArmTarget" type="Marker2D" parent="Collector"]
+position = Vector2(0, -20.775)
+
+[node name="Node" type="Node" parent="Collector"]
+
+[node name="ArmContainer" type="Node2D" parent="Collector/Node" node_paths=PackedStringArray("TargetNode")]
+position = Vector2(960, -262.775)
+script = ExtResource("6_c30nr")
+Acceleration = 150.0
+Angle = 0.0
+RotationScale = 0.0
+TargetNode = NodePath("../../ArmTarget")
+
+[node name="Jar" type="Sprite2D" parent="Collector/Node/ArmContainer"]
+visible = false
+position = Vector2(-401, 272.93994)
+scale = Vector2(2.61, 2.61)
+texture = ExtResource("8_rkksm")
+
+[node name="Jar2" type="Sprite2D" parent="Collector/Node/ArmContainer"]
+visible = false
+position = Vector2(393, 272.93994)
+scale = Vector2(2.61, 2.61)
+texture = ExtResource("8_rkksm")
+
+[node name="Arm" type="Polygon2D" parent="Collector/Node/ArmContainer"]
+material = SubResource("ShaderMaterial_lodxa")
+position = Vector2(-444, -160.99998)
+scale = Vector2(1, 0.79)
+polygon = PackedVector2Array(-179.74683, 137.97467, -167.0886, 207.59492, -139.24048, 260.7595, -92.40506, 315.18985, -93.67087, 349.36707, -106.3291, 379.74683, -118.987335, 427.84808, -108.86075, 459.49365, -94.93671, 473.41772, -74.68353, 469.62024, -77.21518, 446.83545, -84.81012, 422.7848, -74.68353, 384.81012, -55.696198, 354.43036, -53.16455, 392.40506, -44.303772, 425.31644, -21.518982, 451.89874, 1.2658081, 463.29114, 24.05066, 458.22784, 29.113953, 445.5696, 18.987366, 427.84808, -1.2658081, 422.7848, -15.18988, 401.2658, -20.253143, 365.82275, -15.18988, 346.83545, 0, 353.16455, 16.455688, 377.21518, 34.177246, 389.8734, 46.83545, 392.40506, 72.15192, 396.2025, 87.3418, 382.27847, 84.81012, 365.82275, 53.16455, 353.16455, 36.708862, 337.97467, 27.848083, 325.31644, 35.443054, 306.3291, 53.16455, 303.79745, 70.88611, 312.6582, 75.9494, 322.7848, 82.2785, 336.70886, 83.54431, 346.83545, 98.73419, 363.29114, 118.987366, 354.43036, 124.05066, 337.97467, 112.658264, 297.46835, 88.607605, 277.21518, 55.696228, 267.0886, 15.18988, 262.0253, 2.5316772, 244.30379, -16.455688, 222.78479, -48.101257, 177.21518, -75.94934, 118.987335, -87, 0.9303589, -74.68353, -96.202545, -45, -257.2975, -7, -499.06964, -142, -509.19623, -151, -280.0823, -174.68353, -108.86078, -187, 28.778442)
+
+[node name="Arm2" type="Polygon2D" parent="Collector/Node/ArmContainer"]
+material = SubResource("ShaderMaterial_lodxa")
+position = Vector2(457, -160.99997)
+rotation = 3.1415927
+scale = Vector2(1, -0.79)
+polygon = PackedVector2Array(-179.74683, 137.97467, -167.0886, 207.59492, -139.24048, 260.7595, -92.40506, 315.18985, -93.67087, 349.36707, -106.3291, 379.74683, -118.987335, 427.84808, -108.86075, 459.49365, -94.93671, 473.41772, -74.68353, 469.62024, -75, 456.96204, -77.21518, 446.83545, -84.81012, 422.7848, -74.68353, 384.81012, -55.696198, 354.43036, -53.16455, 392.40506, -44.303772, 425.31644, -21.518982, 451.89874, 1.2658081, 463.29114, 24.05066, 458.22784, 29.113953, 445.5696, 18.987366, 427.84808, -1.2658081, 422.7848, -15.18988, 401.2658, -20.253143, 365.82275, -15.18988, 346.83545, 0, 353.16455, 16.455688, 377.21518, 34.177246, 389.8734, 46.83545, 392.40506, 72.15192, 396.2025, 87.3418, 382.27847, 84.81012, 365.82275, 53.16455, 353.16455, 36.708862, 337.97467, 27.848083, 325.31644, 35.443054, 306.3291, 53.16455, 303.79745, 70.88611, 312.6582, 75.9494, 322.7848, 82.2785, 336.70886, 83.54431, 346.83545, 98.73419, 363.29114, 118.987366, 354.43036, 124.05066, 337.97467, 112.658264, 297.46835, 88.607605, 277.21518, 55.696228, 267.0886, 15.18988, 262.0253, 2.5316772, 244.30379, -16.455688, 222.78479, -48.101257, 177.21518, -75.94934, 118.987335, -85, 14.85437, -74.68353, -96.202545, -40, -224.38614, 68, -543.3735, -64, -618.057, -150, -261.09503, -174.68353, -108.86078, -190, 9.791046)
+
+[node name="Eye" type="Node2D" parent="Collector"]
+position = Vector2(-106.82001, 101.185)
+
+[node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye"]
+position = Vector2(-6, 9)
+color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+offset = Vector2(-750, -107)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye"]
+position = Vector2(16, -21)
+scale = Vector2(0.865, 0.865)
+color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+offset = Vector2(-772, -77)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Polygon2D4" type="Polygon2D" parent="Collector/Eye"]
+position = Vector2(16, -21)
+scale = Vector2(0.675, 0.675)
+color = Color(0, 0, 0, 1)
+offset = Vector2(-772, -77)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Eye2" type="Node2D" parent="Collector"]
+position = Vector2(103.17999, 100.185)
+scale = Vector2(-1, 1)
+
+[node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye2"]
+position = Vector2(-6, 9)
+color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+offset = Vector2(-750, -107)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye2"]
+position = Vector2(16, -21)
+scale = Vector2(0.865, 0.865)
+color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+offset = Vector2(-772, -77)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Polygon2D4" type="Polygon2D" parent="Collector/Eye2"]
+position = Vector2(16, -21)
+scale = Vector2(0.675, 0.675)
+color = Color(0, 0, 0, 1)
+offset = Vector2(-772, -77)
+polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
+
+[node name="Polygon2D4" type="Polygon2D" parent="Collector"]
+position = Vector2(-4.8200073, 150.185)
+scale = Vector2(0.675, 0.675)
+color = Color(0.103743516, 0.10374353, 0.103743516, 1)
+offset = Vector2(-1293.4814, -225.14813)
+polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+
+[node name="Polygon2D5" type="Polygon2D" parent="Collector"]
+position = Vector2(-4.8200073, 150.185)
+scale = Vector2(0.575, 0.575)
+color = Color(0.06879827, 0.06879828, 0.06879828, 1)
+offset = Vector2(-1293.4814, -225.14813)
+polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+
+[node name="Polygon2D6" type="Polygon2D" parent="Collector"]
+position = Vector2(-4.8200073, 150.185)
+scale = Vector2(0.37, 0.37)
+color = Color(0, 0, 0, 1)
+offset = Vector2(-1293.4814, -225.14813)
+polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+
+[node name="Tutorial" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="HelpText" type="RichTextLabel" parent="Tutorial"]
+clip_contents = false
+offset_left = 968.0
+offset_top = 369.0
+offset_right = 969.0
+offset_bottom = 385.0
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 80
+bbcode_enabled = true
+text = "..."
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+visible_characters = 0
+visible_ratio = 0.0
+
+[node name="Team" type="Node2D" parent="Tutorial"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-25.985, 0)
+
+[node name="PlayerSprite" type="Sprite2D" parent="Tutorial/Team"]
+visible = false
+position = Vector2(960, 630)
+scale = Vector2(2.19, 2.19)
+texture = ExtResource("9_iold2")
+
+[node name="PlayerTeamates" type="Node2D" parent="Tutorial/Team" node_paths=PackedStringArray("TargetNode")]
+position = Vector2(960, 627)
+script = ExtResource("6_c30nr")
+MoveOnReady = false
+Acceleration = 0.0
+Angle = 0.0
+RotationScale = 0.0
+TargetNode = NodePath("../../../Collector/ArmTarget")
+
+[node name="Sprite" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
+position = Vector2(404.00006, 2.9802322e-08)
+scale = Vector2(2.19, 2.19)
+texture = ExtResource("9_iold2")
+
+[node name="Sprite2" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
+position = Vector2(-398.99994, 2.9802322e-08)
+scale = Vector2(2.19, 2.19)
+texture = ExtResource("9_iold2")
+
+[node name="TutorialPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+libraries = {
+&"": SubResource("AnimationLibrary_t0f1v")
+}
+
+[node name="Card" parent="." instance=ExtResource("2_ho74t")]
+position = Vector2(910, 955)
+
+[node name="DialogueText" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+z_index = 15
+clip_contents = false
+offset_left = 314.0
+offset_top = 248.17
+offset_right = 1623.0
+offset_bottom = 1723.17
+theme_override_constants/outline_size = 35
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 54
+bbcode_enabled = true
+text = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+scroll_active = false
+horizontal_alignment = 1

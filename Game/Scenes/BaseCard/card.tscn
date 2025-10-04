@@ -1,0 +1,104 @@
+[gd_scene load_steps=13 format=3 uid="uid://7l14yfb2cyq5"]
+
+[ext_resource type="Script" uid="uid://s0rcsxs3o3k7" path="res://Game/Scenes/BaseCard/card.gd" id="1_eyrid"]
+[ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="2_d8v5o"]
+[ext_resource type="Texture2D" uid="uid://4xv7ag7w05ot" path="res://icon.svg" id="2_k6nc2"]
+[ext_resource type="Texture2D" uid="uid://dwm2j0uemtqoh" path="res://Game/Graphics/CardBG.png" id="3_d8v5o"]
+[ext_resource type="Shader" uid="uid://b2tt4b14puel5" path="res://Game/Shaders/shadow.gdshader" id="3_kqh64"]
+[ext_resource type="Texture2D" uid="uid://d4cvmcs7dxbj2" path="res://Game/Graphics/Man.png" id="4_cqcmh"]
+[ext_resource type="Shader" uid="uid://cbaw3hyb8ff25" path="res://Game/Shaders/card3d.gdshader" id="4_i0l21"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d8v5o"]
+size = Vector2(192, 246)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_66je2"]
+shader = ExtResource("3_kqh64")
+shader_parameter/shadow_color = Color(0, 0, 0, 0.3)
+shader_parameter/shadow_scale = 0.025
+shader_parameter/shadow_min_length = 2.0
+shader_parameter/shadow_max_length = 10.0
+shader_parameter/screen_center = Vector2(-960, -540)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cqcmh"]
+shader = ExtResource("3_kqh64")
+shader_parameter/shadow_color = Color(0, 0, 0, 0.3)
+shader_parameter/shadow_scale = 0.025
+shader_parameter/shadow_min_length = 2.0
+shader_parameter/shadow_max_length = 10.0
+shader_parameter/screen_center = Vector2(-960, -540)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_i0l21"]
+viewport_path = NodePath("Container/Follower2/SubViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kqh64"]
+shader = ExtResource("4_i0l21")
+shader_parameter/fov = 90.0
+shader_parameter/cull_back = true
+shader_parameter/y_rot = 0.0
+shader_parameter/x_rot = 0.0
+shader_parameter/inset = 0.0
+shader_parameter/hovering = 0.0
+shader_parameter/rand_trans_power = 1.175
+shader_parameter/rand_seed = 0.395
+shader_parameter/vortex_amt = 0.0
+shader_parameter/rotation = 0.0
+shader_parameter/mouse_screen_pos_test = Vector2(0, 0)
+
+[node name="Card" type="Area2D"]
+collision_layer = 2
+script = ExtResource("1_eyrid")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_d8v5o")
+
+[node name="Container" type="Node" parent="."]
+
+[node name="Follower" type="Node2D" parent="Container" node_paths=PackedStringArray("TargetNode")]
+script = ExtResource("2_d8v5o")
+Acceleration = 2000.0
+RotationScale = 0.2
+TargetNode = NodePath("../..")
+
+[node name="Graphics" type="Node2D" parent="Container/Follower"]
+
+[node name="Shadow" type="Sprite2D" parent="Container/Follower/Graphics"]
+modulate = Color(0.469804, 0.6293537, 0.70010567, 1)
+material = SubResource("ShaderMaterial_66je2")
+scale = Vector2(2, 2)
+texture = ExtResource("3_d8v5o")
+
+[node name="BG" type="Sprite2D" parent="Container/Follower/Graphics"]
+modulate = Color(0.469804, 0.6293537, 0.70010567, 1)
+scale = Vector2(2, 2)
+texture = ExtResource("3_d8v5o")
+
+[node name="Follower2" type="Node2D" parent="Container" node_paths=PackedStringArray("TargetNode")]
+script = ExtResource("2_d8v5o")
+Acceleration = 1800.0
+RotationScale = 0.15
+TargetNode = NodePath("../..")
+
+[node name="SubViewport" type="SubViewport" parent="Container/Follower2"]
+transparent_bg = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(256, 256)
+
+[node name="FG" type="Sprite2D" parent="Container/Follower2/SubViewport"]
+modulate = Color(0.93306166, 0.9315287, 0.8506912, 1)
+position = Vector2(128, 128)
+scale = Vector2(2.18, 2.18)
+texture = ExtResource("4_cqcmh")
+
+[node name="Icon" type="Sprite2D" parent="Container/Follower2/SubViewport"]
+position = Vector2(207.055, 127.09)
+rotation = 0.9512044
+scale = Vector2(0.2, 0.555)
+texture = ExtResource("2_k6nc2")
+
+[node name="Shadow" type="Sprite2D" parent="Container/Follower2"]
+material = SubResource("ShaderMaterial_cqcmh")
+texture = SubResource("ViewportTexture_i0l21")
+
+[node name="Render" type="Sprite2D" parent="Container/Follower2"]
+material = SubResource("ShaderMaterial_kqh64")
+texture = SubResource("ViewportTexture_i0l21")
