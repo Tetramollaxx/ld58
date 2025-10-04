@@ -1,16 +1,17 @@
-[gd_scene load_steps=26 format=3 uid="uid://d37wdyoy7e1rk"]
+[gd_scene load_steps=38 format=3 uid="uid://d37wdyoy7e1rk"]
 
 [ext_resource type="Script" uid="uid://g8tjgy4o08h0" path="res://Game/Scenes/Main/main.gd" id="1_dbmlb"]
 [ext_resource type="PackedScene" uid="uid://4iy14j25nhju" path="res://Game/Scenes/CardArea/card_area_2d.tscn" id="2_bgpyi"]
-[ext_resource type="PackedScene" uid="uid://7l14yfb2cyq5" path="res://Game/Scenes/BaseCard/card.tscn" id="2_ho74t"]
 [ext_resource type="PackedScene" uid="uid://6tup7vr3kskm" path="res://Game/Scenes/Cursor/cursor.tscn" id="2_toal5"]
 [ext_resource type="Texture2D" uid="uid://cklha6jkyf47l" path="res://Game/Graphics/Table.png" id="3_bgpyi"]
 [ext_resource type="Shader" uid="uid://du8cq7nxfdm63" path="res://Game/Shaders/noise_vignette.gdshader" id="3_toal5"]
 [ext_resource type="Shader" uid="uid://c75wnlhhbkbm3" path="res://Game/Shaders/white_noise_shader.gdshader" id="5_xffmy"]
 [ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="6_c30nr"]
+[ext_resource type="Script" uid="uid://2d04fvmol548" path="res://Game/Scripts/modulate_pulsation.gd" id="7_ds677"]
 [ext_resource type="Texture2D" uid="uid://cup8eil5dm6x1" path="res://Game/Graphics/jar.png" id="8_rkksm"]
 [ext_resource type="FontFile" uid="uid://drbvm8g0cv38m" path="res://Game/Graphics/Fonts/CelticHand.ttf" id="8_t0f1v"]
 [ext_resource type="Texture2D" uid="uid://d4cvmcs7dxbj2" path="res://Game/Graphics/Man.png" id="9_iold2"]
+[ext_resource type="AudioStream" uid="uid://3qcs6bo6vt7q" path="res://Game/SFX/CollectorLaughSFX.mp3" id="12_nn2kd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bgpyi"]
 shader = ExtResource("3_toal5")
@@ -29,13 +30,13 @@ region = Rect2(44, 39, 203, 27)
 atlas = ExtResource("3_bgpyi")
 region = Rect2(0, 0, 302, 47)
 
-[sub_resource type="Gradient" id="Gradient_bgpyi"]
+[sub_resource type="Gradient" id="Gradient_ds677"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.16233766, 0.33766234, 0.48701298, 0.64935064, 0.7922078, 0.91558444)
-colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.83766234, 0, 0, 0, 0.66233766, 0, 0, 0, 0.512987, 0, 0, 0, 0.27058825, 0, 0, 0, 0.09803922, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0, 0.10050251, 0.22110553, 0.33668342, 0.4321608, 0.5276382, 0.6381909, 0.7236181, 0.8291457, 0.91457283, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8994975, 1, 1, 1, 0.7788945, 1, 1, 1, 0.6633166, 1, 1, 1, 0.56783926, 1, 1, 1, 0.47236183, 1, 1, 1, 0.3668342, 1, 1, 1, 0.20379677, 1, 1, 1, 0.15284759, 1, 1, 1, 0.05844173, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_xffmy"]
-gradient = SubResource("Gradient_bgpyi")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_uoy1m"]
+gradient = SubResource("Gradient_ds677")
 height = 128
 fill_from = Vector2(1, 1)
 
@@ -48,6 +49,74 @@ size = Vector2(1312, 148)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_c30nr"]
 size = Vector2(1536, 148)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nn2kd"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ds677"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.6745098, 0.3254902, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uoy1m"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.9843137, 0.5137255, 0.25882354, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4h1ww"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.7642747, 0.33697656, 0.044755347, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 5
+
+[sub_resource type="Gradient" id="Gradient_bgpyi"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.16233766, 0.33766234, 0.48701298, 0.64935064, 0.7922078, 0.91558444)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.83766234, 0, 0, 0, 0.66233766, 0, 0, 0, 0.512987, 0, 0, 0, 0.27058825, 0, 0, 0, 0.09803922, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xffmy"]
+gradient = SubResource("Gradient_bgpyi")
+height = 128
+fill_from = Vector2(1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lodxa"]
 shader = ExtResource("5_xffmy")
@@ -189,6 +258,54 @@ tracks/10/keys = {
 "update": 0,
 "values": [Vector2(-25.985, 0)]
 }
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("SFX/CollectorLaughSfx:playing")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Tutorial/Team/PlayerTeamates:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(986, 641.99994)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Tutorial/HelpText:text")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": ["you were walking when suddenly"]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Tutorial/HelpText:position")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(968, 369)]
+}
 
 [sub_resource type="Animation" id="Animation_c30nr"]
 resource_name = "Tutorial1"
@@ -260,10 +377,22 @@ tracks/5/path = NodePath("Tutorial/Team:position")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0, 0.8333333),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 1.3),
+"transitions": PackedFloat32Array(0.2414839, 1),
 "update": 0,
 "values": [Vector2(-25.985, 0), Vector2(0, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Tutorial/Team/PlayerTeamates:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0.0333333),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(986, 641.99994)]
 }
 
 [sub_resource type="Animation" id="Animation_iold2"]
@@ -301,10 +430,10 @@ tracks/2/path = NodePath("Collector:position")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.13333333, 2.6333334, 3.2),
-"transitions": PackedFloat32Array(1, 0.29730183, 1),
+"times": PackedFloat32Array(0.13333333, 2.6333334, 3.2, 7.1397285, 7.244738, 7.3806605, 7.53, 7.6800003, 7.8100004, 7.94),
+"transitions": PackedFloat32Array(1, 0.29730183, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(960, -242), Vector2(960, -242), Vector2(960, 38.105)]
+"values": [Vector2(960, -242), Vector2(960, -242), Vector2(960, 38.105), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -316,7 +445,7 @@ tracks/3/keys = {
 "times": PackedFloat32Array(0, 4.0333333, 4.6, 6, 6.5),
 "transitions": PackedFloat32Array(1, 0.32987696, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, -258.02), Vector2(0, -258.02), Vector2(0, 250.885), Vector2(0, 250.88501), Vector2(0, -587.455)]
+"values": [Vector2(0, -258.02), Vector2(0, -258.02), Vector2(0, 289.06), Vector2(0, 289.06), Vector2(0, -587.455)]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -378,16 +507,103 @@ tracks/8/keys = {
 "update": 0,
 "values": [0.0, 1000.0]
 }
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("SFX/CollectorLaughSfx:playing")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(7.13),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_ds677"]
+resource_name = "Tutorial3"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Tutorial/HelpText:visible_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Tutorial/HelpText:text")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": ["Drag cards here, then press play button"]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Tutorial/HelpText:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(968, 314.945)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Collector:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.73333335),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(960, 38.105), Vector2(960, -242)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_t0f1v"]
 _data = {
 &"RESET": SubResource("Animation_t0f1v"),
 &"Tutorial1": SubResource("Animation_c30nr"),
-&"Tutorial2": SubResource("Animation_iold2")
+&"Tutorial2": SubResource("Animation_iold2"),
+&"Tutorial3": SubResource("Animation_ds677")
 }
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_ds677"]
+random_pitch = 1.1
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("12_nn2kd")
+
+[sub_resource type="Gradient" id="Gradient_nn2kd"]
+offsets = PackedFloat32Array(0, 0.47486034, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.7383481, 0.5950406, 0.8132764, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ds677"]
+gradient = SubResource("Gradient_nn2kd")
+
+[sub_resource type="Environment" id="Environment_nn2kd"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.71
+glow_bloom = 0.1
+glow_hdr_threshold = 0.64
+adjustment_enabled = true
+adjustment_color_correction = SubResource("GradientTexture1D_ds677")
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_dbmlb")
+metadata/_edit_vertical_guides_ = [960.0]
 
 [node name="Cursor" parent="." instance=ExtResource("2_toal5")]
 
@@ -399,10 +615,11 @@ offset_top = -4689.0
 offset_right = 4733.0
 offset_bottom = 4833.0
 color = Color(0.033853274, 0.03385328, 0.033853255, 1)
+metadata/_edit_lock_ = true
 
 [node name="CollumsContainer2" type="Node2D" parent="BG"]
-modulate = Color(0.35906908, 0.35906908, 0.35906908, 1)
-position = Vector2(1026.0001, 51)
+modulate = Color(0.23031491, 0.23031494, 0.23031494, 1)
+position = Vector2(1007, 51)
 scale = Vector2(0.715, 0.715)
 
 [node name="Collums" type="Polygon2D" parent="BG/CollumsContainer2"]
@@ -457,6 +674,7 @@ offset_bottom = 1180.0
 metadata/_edit_lock_ = true
 
 [node name="TableContainer" type="Node2D" parent="BG"]
+unique_name_in_owner = true
 position = Vector2(960, 1126)
 
 [node name="Table" type="Node2D" parent="BG/TableContainer"]
@@ -464,8 +682,8 @@ position = Vector2(0, -204.52)
 
 [node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table"]
 modulate = Color(0.27058825, 0.69411767, 1, 1)
-position = Vector2(0, 412.535)
-scale = Vector2(6.3054185, 35.185184)
+position = Vector2(-3.6502602, 412.21994)
+scale = Vector2(6.3004923, 35.20769)
 texture = SubResource("AtlasTexture_xffmy")
 
 [node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table"]
@@ -474,10 +692,12 @@ position = Vector2(0, -89.465)
 scale = Vector2(4.2648997, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 
-[node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table"]
-position = Vector2(-0.5000076, 155)
-scale = Vector2(19.984375, 4.265625)
-texture = SubResource("GradientTexture2D_xffmy")
+[node name="Gradient2" type="Sprite2D" parent="BG/TableContainer/Table"]
+modulate = Color(0.10920528, 0.08184723, 0.06588837, 0.5294118)
+position = Vector2(1.8000603e-05, 187.52002)
+scale = Vector2(20, 4.265625)
+texture = SubResource("GradientTexture2D_uoy1m")
+metadata/_edit_lock_ = true
 
 [node name="CPUParticles2D" type="CPUParticles2D" parent="BG/TableContainer/Table"]
 position = Vector2(-11, 330)
@@ -495,12 +715,13 @@ scale_amount_max = 12.0
 scale_amount_curve = SubResource("Curve_lodxa")
 color = Color(0.68235296, 0.4, 0.27058825, 1)
 
-[node name="CardArea2D" parent="BG/TableContainer/Table" instance=ExtResource("2_bgpyi")]
+[node name="PlayingArea" parent="BG/TableContainer/Table" instance=ExtResource("2_bgpyi")]
+unique_name_in_owner = true
 position = Vector2(0, -267)
 max_fan_angle = 0.0
-card_spacing = 190.225
+card_spacing = 220.615
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table/CardArea2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table/PlayingArea"]
 position = Vector2(0, -28)
 shape = SubResource("RectangleShape2D_2isxj")
 
@@ -510,8 +731,8 @@ scale = Vector2(1.205, 1)
 
 [node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table2"]
 modulate = Color(0.27058825, 0.69411767, 1, 1)
-position = Vector2(0, 412.535)
-scale = Vector2(6.3054185, 35.185184)
+position = Vector2(-3.2480876, 412.46884)
+scale = Vector2(6.302831, 35.18991)
 texture = SubResource("AtlasTexture_xffmy")
 
 [node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table2"]
@@ -520,21 +741,108 @@ position = Vector2(0, -89.465)
 scale = Vector2(4.2648997, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 
-[node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table2"]
-position = Vector2(-0.24795175, 223)
-scale = Vector2(20.00256, 4.265625)
-texture = SubResource("GradientTexture2D_xffmy")
-
-[node name="CardArea2D2" parent="BG/TableContainer/Table2" instance=ExtResource("2_bgpyi")]
-position = Vector2(0, -245.57501)
+[node name="Hand" parent="BG/TableContainer/Table2" instance=ExtResource("2_bgpyi")]
+unique_name_in_owner = true
+position = Vector2(0, -294.00006)
 scale = Vector2(0.82987547, 1)
 max_fan_angle = 0.0
 card_spacing = 250.49
 curve_y = 0.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table2/CardArea2D2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BG/TableContainer/Table2/Hand"]
 position = Vector2(0, -28)
 shape = SubResource("RectangleShape2D_c30nr")
+
+[node name="ProgressLabel" type="RichTextLabel" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+z_index = 1
+clip_contents = false
+offset_left = 0.23021144
+offset_top = -106.0
+offset_right = 1.2302114
+offset_bottom = -90.0
+focus_behavior_recursive = 1
+mouse_filter = 2
+theme_override_constants/outline_size = 30
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 34
+bbcode_enabled = true
+text = "[wave amp=4]total [color=gold]0/50[/color] worth"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="RoundsLabel" type="RichTextLabel" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+clip_contents = false
+offset_left = -0.829895
+offset_top = 24.0
+offset_right = 0.17010498
+offset_bottom = 40.0
+focus_behavior_recursive = 1
+mouse_filter = 2
+theme_override_constants/outline_size = 30
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 34
+bbcode_enabled = true
+text = "Round : [color=gold]1/5[/color]"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+modulate = Color(0.9314709, 0.63708055, 0.014621198, 1)
+offset_left = -153.52695
+offset_top = -63.0
+offset_right = 149.54361
+offset_bottom = 2.0
+theme_override_styles/background = SubResource("StyleBoxFlat_nn2kd")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ds677")
+step = 1.0
+value = 50.0
+allow_greater = true
+show_percentage = false
+script = ExtResource("7_ds677")
+From = Color(1, 1, 1, 1)
+To = Color(0.93045455, 0.63169837, 7.70092e-06, 1)
+Freq = 1.1
+
+[node name="PlayButton" type="Button" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+offset_left = 170.12448
+offset_top = -107.0
+offset_right = 315.35263
+offset_bottom = 2.0
+focus_mode = 0
+theme_override_constants/outline_size = 23
+theme_override_fonts/font = ExtResource("8_t0f1v")
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_uoy1m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_4h1ww")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uoy1m")
+text = "Play"
+
+[node name="DeckButton" type="Button" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+offset_left = -319.923
+offset_top = -107.0
+offset_right = -174.69485
+offset_bottom = 2.0
+focus_mode = 0
+theme_override_constants/outline_size = 23
+theme_override_fonts/font = ExtResource("8_t0f1v")
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_uoy1m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_4h1ww")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uoy1m")
+text = "Deck"
+
+[node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table2"]
+modulate = Color(1, 1, 1, 0.32156864)
+position = Vector2(0.8298478, 243.00003)
+scale = Vector2(19.968878, 5.7499995)
+texture = SubResource("GradientTexture2D_xffmy")
 
 [node name="CollumsContainer" type="Node2D" parent="BG"]
 position = Vector2(1026.435, 0)
@@ -588,7 +896,7 @@ position = Vector2(960, -242)
 material = SubResource("ShaderMaterial_lodxa")
 position = Vector2(-9.820007, 116.185)
 scale = Vector2(0.79, 0.79)
-polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
+polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, 179.51892, -919.22144, -173.64563, -926.8164, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
 
 [node name="ArmTarget" type="Marker2D" parent="Collector"]
 position = Vector2(0, -20.775)
@@ -596,7 +904,7 @@ position = Vector2(0, -20.775)
 [node name="Node" type="Node" parent="Collector"]
 
 [node name="ArmContainer" type="Node2D" parent="Collector/Node" node_paths=PackedStringArray("TargetNode")]
-position = Vector2(960, -262.775)
+position = Vector2(960, -829.455)
 script = ExtResource("6_c30nr")
 Acceleration = 150.0
 Angle = 0.0
@@ -705,10 +1013,16 @@ offset_left = 968.0
 offset_top = 369.0
 offset_right = 969.0
 offset_bottom = 385.0
+focus_behavior_recursive = 1
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 8
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
-theme_override_font_sizes/normal_font_size = 80
+theme_override_font_sizes/normal_font_size = 66
 bbcode_enabled = true
-text = "..."
+text = "you were walking when suddenly"
 scroll_active = false
 autowrap_mode = 0
 horizontal_alignment = 1
@@ -726,7 +1040,7 @@ scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
 
 [node name="PlayerTeamates" type="Node2D" parent="Tutorial/Team" node_paths=PackedStringArray("TargetNode")]
-position = Vector2(960, 627)
+position = Vector2(986, 641.99994)
 script = ExtResource("6_c30nr")
 MoveOnReady = false
 Acceleration = 0.0
@@ -735,14 +1049,17 @@ RotationScale = 0.0
 TargetNode = NodePath("../../../Collector/ArmTarget")
 
 [node name="Sprite" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
-position = Vector2(404.00006, 2.9802322e-08)
+position = Vector2(392.38043, 2.9802322e-08)
 scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
 
 [node name="Sprite2" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
-position = Vector2(-398.99994, 2.9802322e-08)
+position = Vector2(-432.61945, 2.9802322e-08)
 scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
+
+[node name="CardsContainer" type="Node2D" parent="."]
+unique_name_in_owner = true
 
 [node name="TutorialPlayer" type="AnimationPlayer" parent="."]
 unique_name_in_owner = true
@@ -750,17 +1067,16 @@ libraries = {
 &"": SubResource("AnimationLibrary_t0f1v")
 }
 
-[node name="Card" parent="." instance=ExtResource("2_ho74t")]
-position = Vector2(910, 955)
-
 [node name="DialogueText" type="RichTextLabel" parent="."]
 unique_name_in_owner = true
 z_index = 15
 clip_contents = false
 offset_left = 314.0
-offset_top = 248.17
+offset_top = 278.79
 offset_right = 1623.0
-offset_bottom = 1723.17
+offset_bottom = 1753.79
+focus_behavior_recursive = 1
+mouse_filter = 2
 theme_override_constants/outline_size = 35
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
 theme_override_font_sizes/normal_font_size = 54
@@ -768,3 +1084,47 @@ bbcode_enabled = true
 text = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 scroll_active = false
 horizontal_alignment = 1
+visible_characters = 0
+visible_ratio = 0.0
+metadata/_edit_lock_ = true
+
+[node name="MoveText" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+z_index = 15
+clip_contents = false
+offset_left = 949.0
+offset_top = 648.0
+offset_right = 966.0
+offset_bottom = 703.0
+focus_behavior_recursive = 1
+mouse_filter = 2
+theme_override_constants/outline_size = 35
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 54
+bbcode_enabled = true
+text = "+24"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="Polygon2D" type="Polygon2D" parent="MoveText"]
+z_index = -1
+position = Vector2(12.999979, 24.999975)
+rotation = 0.7853982
+scale = Vector2(2.1906242, 2.1906242)
+color = Color(1, 0.47843137, 0.21960784, 1)
+offset = Vector2(5, -39)
+polygon = PackedVector2Array(-46.63965, 81.930756, -37.601563, 83.86749, -12.746948, 72.569916, 11, 56, 25.019226, 32.22145, 36.962402, 9.949097, 35.025696, -0.38012695, 24.050903, -1.6712646, 3.069641, 10.271881, -21, 24, -37.601563, 49.651978, -48.2536, 73.215485)
+
+[node name="SFX" type="Node" parent="."]
+
+[node name="CollectorLaughSfx" type="AudioStreamPlayer" parent="SFX"]
+stream = SubResource("AudioStreamRandomizer_ds677")
+volume_db = -1.0
+bus = &"SFX"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_nn2kd")
+
+[connection signal="pressed" from="BG/TableContainer/Table2/PlayButton" to="." method="_on_play_button_pressed"]

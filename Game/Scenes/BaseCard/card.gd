@@ -1,4 +1,4 @@
-extends Area2D
+extends Entity
 class_name Card
 
 @export var OriginPos : Vector2 = Vector2(-1,-1)
@@ -7,15 +7,23 @@ class_name Card
 var cardArea : CardArea
 var old_rot : float
 
-@onready var graphics: Node2D = $Container/Follower/Graphics
+@onready var graphics: Node2D = %Graphics
+@onready var fg: Sprite2D = %FG
 
 
 func _ready() -> void:
+	super._ready()
 	if OriginPos != Vector2(-1,-1):
 		global_position = OriginPos
 
 # card dragging
 func _input(event: InputEvent) -> void:
+	
+	if event is InputEventMouseMotion:
+		if G.cursor.CollidingWith == self and G.main.DraggingCard != self:
+			VFXCardUp()
+		else:
+			VFXCardDown()
 	
 	if !G.PlayerCanInput: return
 	
@@ -23,11 +31,40 @@ func _input(event: InputEvent) -> void:
 		_check_card_drag(event)
 
 
+func VFXCardUp():
+	var t : Tween = G.NewTween().set_ease(Tween.EASE_IN)
+	t.tween_property(fg, "position:y", 230, 0.2)
+
+func VFXCardDown():
+	var t : Tween = G.NewTween().set_ease(Tween.EASE_IN)
+	t.tween_property(fg, "position:y", 256, 0.2)
+
+func VFXCardJump():
+	var t : Tween = G.NewTween().set_ease(Tween.EASE_IN)
+	t.tween_property(graphics, "scale", Vector2.ONE * 1.1, 0.1)
+	await t.finished
+	t = G.NewTween().set_ease(Tween.EASE_IN)
+	t.tween_property(graphics, "scale", Vector2.ONE, 0.1)
+
 func _check_card_drag(event : InputEventMouseButton):
 	if event.pressed == true and G.main.DraggingCard == null and G.cursor.CollidingWith == self:
 		G.main.DraggingCard = self
+		graphics.z_index = 11
 		return
 	if G.main.DraggingCard == self:
 		G.main.DraggingCard = null
+		graphics.z_index = 0
 		if OriginPos != Vector2(-1,-1):
 			global_position = OriginPos
+
+func DelCard():
+	var t : Tween = G.NewTween().set_parallel(true).set_ease(Tween.EASE_IN)
+	t.tween_property(%Arm, "modulate", Color.WHITE, 0.2)
+	t.tween_property(%Arm, "position:y", -490.0, 0.3)
+	await t.finished
+	t = G.NewTween().set_parallel(true).set_ease(Tween.EASE_IN)
+	#t.tween_property(%FG, "modulate", Color.TRANSPARENT, 0.2)
+	t.tween_property(self, "global_position:y", %Arm.global_position.y-1000, 0.2)
+	t.tween_property(%Arm, "position:y", -1000, 0.2)
+	await t.finished
+	queue_free()

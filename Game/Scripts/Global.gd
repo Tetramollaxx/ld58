@@ -11,6 +11,14 @@ var cursor : Cursor
 #player
 var PlayerCanInput : bool = true
 
+var ShowTutorial : bool = true
+
+var RoundCount : int = 0
+
+var PlayerDeck : Array[String] = [
+	"res://Game/Cards/RegularMan.tres"
+]
+
 
 func Await(time : float):
 	await get_tree().create_timer(time * TimeScale).timeout

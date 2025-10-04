@@ -71,15 +71,17 @@ func AddCard(card: Card) -> void:
 func FreeCards() -> void:
 	var to_delete: Array[Card] = Cards.duplicate()
 	for card in to_delete:
-		card.DelCard()
+		DelCard(card, false)
 	for card in to_delete:
 		await card.DelCard()
-
-
-func DelCard(card: Card) -> void:
-	Cards.erase(card)
-	card.cardArea = null
 	UpdateCards()
+
+
+func DelCard(card: Variant, _update : bool = true) -> void:
+	card.cardArea = null
+	Cards.erase(card)
+	if _update:
+		UpdateCards()
 
 
 func CanAddCard() -> bool:

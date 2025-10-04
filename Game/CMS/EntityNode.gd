@@ -1,4 +1,4 @@
-extends Node2D # or Node / Node3D
+extends Area2D # or Node / Node3D
 ## Represents a live entity in the scene tree. This node serves as the runtime container
 ## for EntityData (a resource that defines behavior and configuration).
 ##
