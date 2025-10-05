@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=15 format=3 uid="uid://0oennpc46g8g"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_jmf1g"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_56bfx"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="2_b7qo2"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_f8y25"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_fmcer"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_s1tg0"]
+[ext_resource type="Script" uid="uid://da23dmtu1ugo3" path="res://Game/Tags/TagRandomizeStats.gd" id="6_fmcer"]
+[ext_resource type="Script" uid="uid://b68ouj2jh77p" path="res://Game/Tags/TagShowVisualElement.gd" id="7_s1tg0"]
+
+[sub_resource type="Resource" id="Resource_rf81a"]
+script = ExtResource("2_56bfx")
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_fs4yo"]
+script = ExtResource("3_f8y25")
+profession = 2
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_1yqkh"]
+script = ExtResource("4_fmcer")
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_aoptc"]
+script = ExtResource("5_s1tg0")
+Name = "Random Card"
+Description = "Gains random Age, random Profession, and random worth on play"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[sub_resource type="Resource" id="Resource_chymb"]
+script = ExtResource("6_fmcer")
+metadata/_custom_type_script = "uid://da23dmtu1ugo3"
+
+[sub_resource type="Resource" id="Resource_t3aw8"]
+script = ExtResource("7_s1tg0")
+element_name = "RandomSign"
+metadata/_custom_type_script = "uid://b68ouj2jh77p"
+
+[resource]
+script = ExtResource("2_b7qo2")
+Tags = Array[ExtResource("1_jmf1g")]([SubResource("Resource_rf81a"), SubResource("Resource_fs4yo"), SubResource("Resource_1yqkh"), SubResource("Resource_aoptc"), SubResource("Resource_chymb"), SubResource("Resource_t3aw8")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"

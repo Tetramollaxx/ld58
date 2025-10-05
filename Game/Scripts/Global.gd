@@ -11,16 +11,44 @@ var cursor : Cursor
 #player
 var PlayerCanInput : bool = true
 
-var ShowTutorial : bool = false
+var ShowTutorial : bool = true
 
 var RoundCount : int = 0
 
 var PlayerDeck : Array[String] = [
-	"res://Game/Cards/RegularMan.tres",
-	"res://Game/Cards/RegularMan.tres",
-	"res://Game/Cards/RegularMan.tres",
-	"res://Game/Cards/RegularMan.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	##"res://Game/Cards/Magician.tres",
+	##"res://Game/Cards/Magician.tres",
+	#"res://Game/Cards/Magician.tres",
+	##"res://Game/Cards/Surgeon.tres",
+	#"res://Game/Cards/Surgeon.tres",
+	##"res://Game/Cards/Surgeon.tres",
+	##"res://Game/Cards/DoctorFan.tres",
+	#"res://Game/Cards/DoctorFan.tres",
+	##"res://Game/Cards/DoctorFan.tres",
 ]
+
+var AllCard : Array[String] = []
+
+
+func Restart():
+	PlayerDeck = [
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	"res://Game/Cards/OrdinaryPerson.tres",
+	]
+	
+	PlayerCanInput = true
+	RoundCount = 0
+
+func _ready() -> void:
+	AllCard = CMS.get_resources_in_directory("res://Game/Cards/")
 
 
 func Await(time : float):

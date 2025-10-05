@@ -11,6 +11,12 @@ class_name EntityData
 ## Runtime reference to the owning Entity node
 var entity: Entity
 
+func GetTagByType(tag_class: Variant) -> Tag:
+	for t in Tags:
+		if is_instance_of(t, tag_class):
+			return t
+	return null
+
 func Unregister():
 	for tag in Tags:
 		tag._on_unregister()

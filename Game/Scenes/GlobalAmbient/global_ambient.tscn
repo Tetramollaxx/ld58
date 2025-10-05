@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://cujdfft2u0tvd"]
+
+[ext_resource type="AudioStream" uid="uid://du2hvo0pa3pdv" path="res://Game/SFX/DungeonAmbient.mp3" id="1_yxief"]
+
+[node name="GlobalAmbient" type="AudioStreamPlayer"]
+stream = ExtResource("1_yxief")
+volume_db = -14.0
+autoplay = true
+bus = &"Music"

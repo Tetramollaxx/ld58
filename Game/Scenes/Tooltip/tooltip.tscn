@@ -1,0 +1,198 @@
+[gd_scene load_steps=7 format=3 uid="uid://chm2jl8tieleu"]
+
+[ext_resource type="FontFile" uid="uid://drbvm8g0cv38m" path="res://Game/Graphics/Fonts/CelticHand.ttf" id="1_2ia1d"]
+[ext_resource type="Script" uid="uid://dciuaa358s04d" path="res://Game/Scenes/Tooltip/tooltip.gd" id="1_s123t"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2ia1d"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.043137256, 0.043137256, 0.043137256, 0.23921569)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ypa6p"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.42352942, 0.12941177, 0.12941177, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.69411767, 0.29803923, 0, 1)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s123t"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.105882354, 0.12941177, 0.12941177, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.070624866, 0.08907812, 0.08907861, 1)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ke6ip"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.070624866, 0.08907812, 0.08907861, 1)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+corner_detail = 5
+shadow_color = Color(0.1598731, 0.19099888, 0.19099694, 1)
+shadow_size = 5
+shadow_offset = Vector2(0, 4.59)
+
+[node name="Tooltip" type="Control"]
+z_index = 20
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_s123t")
+metadata/_edit_vertical_guides_ = [-82.0, -479.0]
+
+[node name="Panel4" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -388.0
+offset_top = -262.0
+offset_right = -20.0
+offset_bottom = -4.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2ia1d")
+
+[node name="Panel6" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -509.58142
+offset_top = -358.0
+offset_right = -48.868195
+offset_bottom = -35.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ypa6p")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -502.44962
+offset_top = -353.0
+offset_right = -56.0
+offset_bottom = -40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_s123t")
+
+[node name="Panel2" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -479.0
+offset_top = -339.0
+offset_right = -83.0
+offset_bottom = -304.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ke6ip")
+
+[node name="Name" type="RichTextLabel" parent="Panel2"]
+unique_name_in_owner = true
+z_index = 16
+clip_contents = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -15.5
+offset_right = 15.5
+offset_bottom = 14.9999695
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 11
+theme_override_fonts/normal_font = ExtResource("1_2ia1d")
+theme_override_font_sizes/normal_font_size = 32
+bbcode_enabled = true
+text = "name"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="Panel3" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -479.0
+offset_top = -283.0
+offset_right = -83.0
+offset_bottom = -149.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ke6ip")
+
+[node name="Description" type="RichTextLabel" parent="Panel3"]
+unique_name_in_owner = true
+z_index = 16
+clip_contents = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -198.5
+offset_top = -46.5
+offset_right = 198.5
+offset_bottom = 46.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 11
+theme_override_fonts/normal_font = ExtResource("1_2ia1d")
+theme_override_font_sizes/normal_font_size = 29
+bbcode_enabled = true
+text = "description description description description description description "
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="Panel5" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -480.0
+offset_top = -133.0
+offset_right = -81.0
+offset_bottom = -85.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ke6ip")
+
+[node name="Stats" type="RichTextLabel" parent="Panel5"]
+unique_name_in_owner = true
+z_index = 16
+clip_contents = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -192.5
+offset_top = -45.5
+offset_right = 192.5
+offset_bottom = 45.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 18
+theme_override_fonts/normal_font = ExtResource("1_2ia1d")
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+text = "Age: 23  Job: Office  Worth: 45"
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1

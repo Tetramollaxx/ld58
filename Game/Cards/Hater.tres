@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=15 format=3 uid="uid://dfdkexqklhg47"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_d0im5"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_ksfsq"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_5nvo2"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_evmy5"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_yuol3"]
+[ext_resource type="Script" uid="uid://cy2p7hnttnpg6" path="res://Game/Tags/TagAgeBonus.gd" id="7_d0im5"]
+[ext_resource type="Script" uid="uid://b68ouj2jh77p" path="res://Game/Tags/TagShowVisualElement.gd" id="7_xqcf5"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="8_cchim"]
+
+[sub_resource type="Resource" id="Resource_op5d8"]
+script = ExtResource("2_ksfsq")
+Age = 23
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_n262b"]
+script = ExtResource("3_5nvo2")
+profession = 2
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_o45io"]
+script = ExtResource("4_evmy5")
+card_worth = 6
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_irfvj"]
+script = ExtResource("5_yuol3")
+Name = "Hater"
+Description = "[color=red]Reduces the worth[/color] of all played cards by 1"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[sub_resource type="Resource" id="Resource_hg86w"]
+script = ExtResource("7_xqcf5")
+element_name = "Dislike"
+metadata/_custom_type_script = "uid://b68ouj2jh77p"
+
+[sub_resource type="Resource" id="Resource_ksfsq"]
+script = ExtResource("7_d0im5")
+age_range = Vector2(-1000, 1000)
+ValueToAdd = -1
+metadata/_custom_type_script = "uid://cy2p7hnttnpg6"
+
+[resource]
+script = ExtResource("8_cchim")
+Tags = Array[ExtResource("1_d0im5")]([SubResource("Resource_op5d8"), SubResource("Resource_n262b"), SubResource("Resource_o45io"), SubResource("Resource_irfvj"), SubResource("Resource_hg86w"), SubResource("Resource_ksfsq")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"

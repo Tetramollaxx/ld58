@@ -1,19 +1,28 @@
-[gd_scene load_steps=18 format=3 uid="uid://7l14yfb2cyq5"]
+[gd_scene load_steps=34 format=3 uid="uid://7l14yfb2cyq5"]
 
 [ext_resource type="Script" uid="uid://s0rcsxs3o3k7" path="res://Game/Scenes/BaseCard/card.gd" id="1_eyrid"]
-[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="2_cvdbn"]
 [ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="2_d8v5o"]
-[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="3_cxq1i"]
 [ext_resource type="Texture2D" uid="uid://dwm2j0uemtqoh" path="res://Game/Graphics/CardBG.png" id="3_d8v5o"]
 [ext_resource type="Shader" uid="uid://b2tt4b14puel5" path="res://Game/Shaders/shadow.gdshader" id="3_kqh64"]
 [ext_resource type="Texture2D" uid="uid://d4cvmcs7dxbj2" path="res://Game/Graphics/Man.png" id="4_cqcmh"]
 [ext_resource type="Shader" uid="uid://cbaw3hyb8ff25" path="res://Game/Shaders/card3d.gdshader" id="4_i0l21"]
 [ext_resource type="Texture2D" uid="uid://cup8eil5dm6x1" path="res://Game/Graphics/jar.png" id="7_cvdbn"]
 [ext_resource type="Shader" uid="uid://c75wnlhhbkbm3" path="res://Game/Shaders/white_noise_shader.gdshader" id="7_cxq1i"]
-
-[sub_resource type="Resource" id="Resource_j65s2"]
-script = ExtResource("3_cxq1i")
-metadata/_custom_type_script = "uid://cth3owim6xfkb"
+[ext_resource type="Texture2D" uid="uid://opgfrbeq6mfu" path="res://Game/Graphics/Clothes/SurgeonLover.png" id="8_8nydn"]
+[ext_resource type="Texture2D" uid="uid://mwtx8tvrg2uy" path="res://Game/Graphics/Clothes/OfficeWorkerClothes.png" id="8_cvdbn"]
+[ext_resource type="Texture2D" uid="uid://xhy7petfg17p" path="res://Game/Graphics/Clothes/SurgeonClothes.png" id="9_cxq1i"]
+[ext_resource type="Texture2D" uid="uid://c7oi4kx8hw7ev" path="res://Game/Graphics/Clothes/BuilderClothes.png" id="10_j65s2"]
+[ext_resource type="Texture2D" uid="uid://8s65lh4ys7qt" path="res://Game/Graphics/Clothes/Beard.png" id="11_p1ako"]
+[ext_resource type="Texture2D" uid="uid://dbgt428hqbadm" path="res://Game/Graphics/Clothes/Magician.png" id="12_bxgut"]
+[ext_resource type="Texture2D" uid="uid://begdm77yjfk60" path="res://Game/Graphics/Clothes/Strategist.png" id="14_haaxt"]
+[ext_resource type="Texture2D" uid="uid://tq3pxmf3nje" path="res://Game/Graphics/Clothes/RandomSign.png" id="15_4lp48"]
+[ext_resource type="AudioStream" uid="uid://cxj36re2imi0f" path="res://Game/SFX/ManSFX1.mp3" id="16_qa1yj"]
+[ext_resource type="Texture2D" uid="uid://dve8pdoeqhyry" path="res://Game/Graphics/Clothes/OfficeHater.png" id="16_tomrb"]
+[ext_resource type="AudioStream" uid="uid://d4dgero0joxr3" path="res://Game/SFX/ManSFX2.mp3" id="17_mwxfq"]
+[ext_resource type="Texture2D" uid="uid://cgjb0s54c08fn" path="res://Game/Graphics/Clothes/Heart.png" id="17_uibfw"]
+[ext_resource type="AudioStream" uid="uid://xuvuhbu1wqy3" path="res://Game/SFX/ManSFX3.mp3" id="18_rhygb"]
+[ext_resource type="AudioStream" uid="uid://8vwg2qaxw2ra" path="res://Game/SFX/CardLayOnBoardSFX.mp3" id="19_mwxfq"]
+[ext_resource type="AudioStream" uid="uid://cjtx04deuabbk" path="res://Game/SFX/CardJumpSFX.mp3" id="20_rhygb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_d8v5o"]
 size = Vector2(192, 246)
@@ -30,7 +39,11 @@ shader_parameter/screen_center = Vector2(-960, -540)
 shader = ExtResource("7_cxq1i")
 shader_parameter/noise_scale = 20.0
 shader_parameter/grayscale = true
-shader_parameter/time_scale = 0.014000000665
+shader_parameter/time_scale = 0.014
+
+[sub_resource type="Curve" id="Curve_4lp48"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4764068, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cqcmh"]
 shader = ExtResource("3_kqh64")
@@ -58,10 +71,30 @@ shader_parameter/vortex_amt = 0.0
 shader_parameter/rotation = 0.0
 shader_parameter/mouse_screen_pos_test = Vector2(0, 0)
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_4lp48"]
+random_pitch = 1.2
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("16_qa1yj")
+stream_1/stream = ExtResource("17_mwxfq")
+stream_1/weight = 0.3
+stream_2/stream = ExtResource("18_rhygb")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_mwxfq"]
+random_pitch = 1.2
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("19_mwxfq")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rhygb"]
+random_pitch = 1.2
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("20_rhygb")
+
 [node name="Card" type="Area2D"]
 collision_layer = 2
 script = ExtResource("1_eyrid")
-data = SubResource("Resource_j65s2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_d8v5o")
@@ -80,13 +113,13 @@ TargetNode = NodePath("../../..")
 [node name="BGContainer" type="Node2D" parent="Container/Graphics/Follower"]
 
 [node name="Shadow" type="Sprite2D" parent="Container/Graphics/Follower/BGContainer"]
-modulate = Color(0.469804, 0.6293537, 0.70010567, 1)
+modulate = Color(0.469804, 0.629354, 0.700106, 1)
 material = SubResource("ShaderMaterial_66je2")
 scale = Vector2(2, 2)
 texture = ExtResource("3_d8v5o")
 
 [node name="BG" type="Sprite2D" parent="Container/Graphics/Follower/BGContainer"]
-modulate = Color(0.469804, 0.6293537, 0.70010567, 1)
+modulate = Color(0.469804, 0.629354, 0.700106, 1)
 scale = Vector2(2, 2)
 texture = ExtResource("3_d8v5o")
 
@@ -97,11 +130,11 @@ z_index = 11
 material = SubResource("ShaderMaterial_j65s2")
 position = Vector2(-38, -1000)
 scale = Vector2(1, 0.79)
-polygon = PackedVector2Array(-179.74683, 137.97467, -167.0886, 207.59492, -139.24048, 260.7595, -92.40506, 315.18985, -93.67087, 349.36707, -106.3291, 379.74683, -118.987335, 427.84808, -108.86075, 459.49365, -94.93671, 473.41772, -74.68353, 469.62024, -77.21518, 446.83545, -84.81012, 422.7848, -74.68353, 384.81012, -55.696198, 354.43036, -53.16455, 392.40506, -44.303772, 425.31644, -21.518982, 451.89874, 1.2658081, 463.29114, 24.05066, 458.22784, 29.113953, 445.5696, 18.987366, 427.84808, -1.2658081, 422.7848, -15.18988, 401.2658, -20.253143, 365.82275, -15.18988, 346.83545, 0, 353.16455, 16.455688, 377.21518, 34.177246, 389.8734, 46.83545, 392.40506, 72.15192, 396.2025, 87.3418, 382.27847, 84.81012, 365.82275, 53.16455, 353.16455, 36.708862, 337.97467, 27.848083, 325.31644, 35.443054, 306.3291, 53.16455, 303.79745, 70.88611, 312.6582, 75.9494, 322.7848, 82.2785, 336.70886, 83.54431, 346.83545, 98.73419, 363.29114, 118.987366, 354.43036, 124.05066, 337.97467, 112.658264, 297.46835, 88.607605, 277.21518, 55.696228, 267.0886, 15.18988, 262.0253, 2.5316772, 244.30379, -16.455688, 222.78479, -48.101257, 177.21518, -75.94934, 118.987335, -87, 0.9303589, -74.68353, -96.202545, -45, -257.2975, -7, -499.06964, -142, -509.19623, -151, -280.0823, -174.68353, -108.86078, -187, 28.778442)
+polygon = PackedVector2Array(-179.747, 137.975, -167.089, 207.595, -139.24, 260.759, -92.4051, 315.19, -93.6709, 349.367, -106.329, 379.747, -118.987, 427.848, -108.861, 459.494, -94.9367, 473.418, -74.6835, 469.62, -77.2152, 446.835, -84.8101, 422.785, -74.6835, 384.81, -55.6962, 354.43, -53.1646, 392.405, -44.3038, 425.316, -21.519, 451.899, 1.26581, 463.291, 24.0507, 458.228, 29.114, 445.57, 18.9874, 427.848, -1.26581, 422.785, -15.1899, 401.266, -20.2531, 365.823, -15.1899, 346.835, 0, 353.165, 16.4557, 377.215, 34.1772, 389.873, 46.8354, 392.405, 72.1519, 396.203, 87.3418, 382.278, 84.8101, 365.823, 53.1646, 353.165, 36.7089, 337.975, 27.8481, 325.316, 35.4431, 306.329, 53.1646, 303.797, 70.8861, 312.658, 75.9494, 322.785, 82.2785, 336.709, 83.5443, 346.835, 98.7342, 363.291, 118.987, 354.43, 124.051, 337.975, 112.658, 297.468, 88.6076, 277.215, 55.6962, 267.089, 15.1899, 262.025, 2.53168, 244.304, -16.4557, 222.785, -48.1013, 177.215, -75.9493, 118.987, -87, 0.930359, -74.6835, -96.2025, -45, -257.297, -7, -499.07, -142, -509.196, -151, -280.082, -174.684, -108.861, -187, 28.7784)
 
 [node name="Jar" type="Sprite2D" parent="Container/Graphics/Follower/Arm"]
 z_index = -1
-position = Vector2(26, 583.5443)
+position = Vector2(26, 583.544)
 scale = Vector2(2.505, 3.171)
 texture = ExtResource("7_cvdbn")
 
@@ -116,12 +149,85 @@ TargetNode = NodePath("../../..")
 transparent_bg = true
 canvas_item_default_texture_filter = 0
 
+[node name="JumpFX" type="CPUParticles2D" parent="Container/Graphics/Follower2/SubViewport"]
+unique_name_in_owner = true
+position = Vector2(256, 256)
+emitting = false
+one_shot = true
+explosiveness = 0.62
+spread = 180.0
+gravity = Vector2(0, 100)
+initial_velocity_min = 157.02
+initial_velocity_max = 157.02
+angular_velocity_min = -221.66
+angular_velocity_max = 279.07
+scale_amount_min = 17.53
+scale_amount_max = 34.06
+scale_amount_curve = SubResource("Curve_4lp48")
+color = Color(1, 0.6745098, 0.48235294, 1)
+
 [node name="FG" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport"]
 unique_name_in_owner = true
-modulate = Color(0.93306166, 0.9315287, 0.8506912, 1)
+modulate = Color(0.933062, 0.931529, 0.850691, 1)
 position = Vector2(256, 256)
 scale = Vector2(2.18, 2.18)
 texture = ExtResource("4_cqcmh")
+
+[node name="VisualElements" type="Node2D" parent="Container/Graphics/Follower2/SubViewport/FG"]
+unique_name_in_owner = true
+
+[node name="SurgeonLover" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0.685, -0.655)
+texture = ExtResource("8_8nydn")
+
+[node name="OfficeWorkerClothes" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(23.105, 12.385)
+texture = ExtResource("8_cvdbn")
+
+[node name="SurgeonClothes" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, -16.06)
+texture = ExtResource("9_cxq1i")
+
+[node name="BuilderClothes" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(-15.995, -22.1)
+texture = ExtResource("10_j65s2")
+
+[node name="Beard" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, -21.645)
+texture = ExtResource("11_p1ako")
+
+[node name="MagicianHat" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, -60.389)
+texture = ExtResource("12_bxgut")
+
+[node name="Strategist" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, 9.505)
+texture = ExtResource("14_haaxt")
+
+[node name="RandomSign" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(-0.57, -1.88)
+scale = Vector2(0.829, 0.829)
+texture = ExtResource("15_4lp48")
+
+[node name="Dislike" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, 2.52)
+scale = Vector2(1.46, 1.46)
+texture = ExtResource("16_tomrb")
+
+[node name="Heart" type="Sprite2D" parent="Container/Graphics/Follower2/SubViewport/FG/VisualElements"]
+visible = false
+position = Vector2(0, 1.055)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("17_uibfw")
 
 [node name="Shadow" type="Sprite2D" parent="Container/Graphics/Follower2"]
 material = SubResource("ShaderMaterial_cqcmh")
@@ -130,3 +236,30 @@ texture = SubResource("ViewportTexture_i0l21")
 [node name="Render" type="Sprite2D" parent="Container/Graphics/Follower2"]
 material = SubResource("ShaderMaterial_kqh64")
 texture = SubResource("ViewportTexture_i0l21")
+
+[node name="SFX" type="Node" parent="."]
+
+[node name="StartDragSFX" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_4lp48")
+volume_db = 5.0
+bus = &"SFX"
+
+[node name="CardLayOnBoardSfx" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_mwxfq")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="CardDeleteSFX" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_mwxfq")
+volume_db = -10.0
+pitch_scale = 0.63
+bus = &"SFX"
+
+[node name="CardJumpSfx" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_rhygb")
+volume_db = -10.0
+bus = &"SFX"

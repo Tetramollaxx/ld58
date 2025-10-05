@@ -1,17 +1,91 @@
-[gd_scene load_steps=51 format=3 uid="uid://d37wdyoy7e1rk"]
+[gd_scene load_steps=68 format=3 uid="uid://d37wdyoy7e1rk"]
 
 [ext_resource type="Script" uid="uid://g8tjgy4o08h0" path="res://Game/Scenes/Main/main.gd" id="1_dbmlb"]
 [ext_resource type="PackedScene" uid="uid://4iy14j25nhju" path="res://Game/Scenes/CardArea/card_area_2d.tscn" id="2_bgpyi"]
 [ext_resource type="PackedScene" uid="uid://6tup7vr3kskm" path="res://Game/Scenes/Cursor/cursor.tscn" id="2_toal5"]
 [ext_resource type="Texture2D" uid="uid://cklha6jkyf47l" path="res://Game/Graphics/Table.png" id="3_bgpyi"]
-[ext_resource type="Shader" uid="uid://du8cq7nxfdm63" path="res://Game/Shaders/noise_vignette.gdshader" id="3_toal5"]
 [ext_resource type="Shader" uid="uid://c75wnlhhbkbm3" path="res://Game/Shaders/white_noise_shader.gdshader" id="5_xffmy"]
 [ext_resource type="Script" uid="uid://bnyd7joue86qy" path="res://Game/Scripts/smooth_follower.gd" id="6_c30nr"]
 [ext_resource type="Script" uid="uid://2d04fvmol548" path="res://Game/Scripts/modulate_pulsation.gd" id="7_ds677"]
 [ext_resource type="Texture2D" uid="uid://cup8eil5dm6x1" path="res://Game/Graphics/jar.png" id="8_rkksm"]
 [ext_resource type="FontFile" uid="uid://drbvm8g0cv38m" path="res://Game/Graphics/Fonts/CelticHand.ttf" id="8_t0f1v"]
 [ext_resource type="Texture2D" uid="uid://d4cvmcs7dxbj2" path="res://Game/Graphics/Man.png" id="9_iold2"]
+[ext_resource type="AudioStream" uid="uid://dyhaul2k0tcgh" path="res://Game/SFX/NoisyKnock.mp3" id="12_ds677"]
 [ext_resource type="AudioStream" uid="uid://3qcs6bo6vt7q" path="res://Game/SFX/CollectorLaughSFX.mp3" id="12_nn2kd"]
+[ext_resource type="AudioStream" uid="uid://cngtms50x4h0i" path="res://Game/SFX/TableMovingSFX.mp3" id="13_4h1ww"]
+[ext_resource type="AudioStream" uid="uid://ved4n4e0l1co" path="res://Game/SFX/DeepWoosh.mp3" id="14_uoy1m"]
+[ext_resource type="AudioStream" uid="uid://b7cpwc5xcugyf" path="res://Game/SFX/WooshSFX1.mp3" id="15_k5we2"]
+[ext_resource type="AudioStream" uid="uid://bydencwwcalrt" path="res://Game/SFX/DialogueSFX.mp3" id="16_k5we2"]
+
+[sub_resource type="Shader" id="Shader_rkksm"]
+code = "/*
+	炎シェーダー by あるる（きのもと 結衣）
+	Fire Shader by Yui Kinomoto @arlez80
+
+	MIT License
+*/
+shader_type canvas_item;
+render_mode unshaded;
+
+//Noise and color uniforms
+uniform sampler2D	noise_tex			: hint_default_white, repeat_enable;
+uniform vec4		root_color			: source_color = vec4(1.0, 0.75, 0.3, 1.0);
+uniform vec4		tip_color			: source_color = vec4(1.0, 0.03, 0.001, 1.0);
+uniform float		poster_color		: hint_range(0.0, 16.0) = 6.0;
+//Fire stuff
+uniform float		fire_alpha			: hint_range(0.0, 1.0) = 1.0;
+uniform vec2		fire_speed			= vec2(0.015, 0.5);
+uniform float		fire_aperture		: hint_range(0.0, 5.0) = 0.22;
+//Vignette
+uniform float		vignette_radius		: hint_range(0.0, 1.0) = 0.25; //fade start
+uniform float		vignette_falloff	: hint_range(0.0, 0.5) = 0.25; //fade width
+uniform float		noise_influence		: hint_range(0.0, 1.0) = 1.00; //noise influence
+
+vec2 polar_coordinates(vec2 uv, vec2 center, float zoom, float repeat) {
+    vec2 d = uv - center;
+    float r     = length(d) * 2.0;
+    float theta = atan(d.y, d.x) * (1.0 / (2.0 * 3.1416));
+    return mod(vec2(r * zoom, theta * repeat), 1.0);
+}
+
+void fragment() {
+	vec2  center = vec2(0.5);
+	vec2  p = polar_coordinates(UV, center, 1.0, 1.0);
+
+	//fire \"movement\"
+	p.x += TIME * fire_speed.y;
+	p.y += sin(TIME) * fire_speed.x; //-> X is rotation!
+
+	//noise texture
+	//float n = texture(noise_tex, vec2(p.x , p.y * PI)).r; //alternative to a large noise texture!
+	float n = texture(noise_tex, p).r;
+
+	//the fire itslef
+	float dist = distance(UV, center);
+	float edge = clamp(1.0 - dist, 0.0, 1.0);
+	float noise_val = edge * (((edge + fire_aperture) * n - fire_aperture) * 75.0);
+	noise_val = clamp(noise_val, 0.0, 1.0);
+
+	//vignette
+	float effective_radius = vignette_radius + n * noise_influence * vignette_falloff;
+	float mask = smoothstep(effective_radius + vignette_falloff, effective_radius, 1.0-dist);
+
+	//final alpha
+	float alpha = noise_val * fire_alpha * mask;
+	
+	//color posterization
+	vec4 fire_color;
+	if (poster_color >= 1.0){
+		float quantized = floor(n * poster_color) / poster_color;
+		fire_color = mix(tip_color, root_color, quantized);
+		alpha = floor(alpha * poster_color) / poster_color;
+	}
+	else{
+		fire_color = mix(tip_color, root_color, n);
+	}
+	
+	COLOR = vec4(fire_color.rgb, alpha);
+}"
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_nn2kd"]
 
@@ -21,31 +95,58 @@ noise = SubResource("FastNoiseLite_nn2kd")
 seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bgpyi"]
-shader = ExtResource("3_toal5")
+shader = SubResource("Shader_rkksm")
 shader_parameter/noise_tex = SubResource("NoiseTexture2D_ds677")
-shader_parameter/root_color = Color(0.15294118, 0.105882354, 0.101960786, 1)
+shader_parameter/root_color = Color(0.152941, 0.105882, 0.101961, 1)
 shader_parameter/tip_color = Color(0, 0, 0, 1)
-shader_parameter/poster_color = 2.234000106115
+shader_parameter/poster_color = 2.234
 shader_parameter/fire_alpha = 1.0
 shader_parameter/fire_speed = Vector2(0.003, 0.032)
-shader_parameter/fire_aperture = 0.02400000114
-shader_parameter/vignette_radius = 0.30400001444
-shader_parameter/vignette_falloff = 0.2350000111625
+shader_parameter/fire_aperture = 0.024
+shader_parameter/vignette_radius = 0.304
+shader_parameter/vignette_falloff = 0.235
 shader_parameter/noise_influence = 1.0
 
 [sub_resource type="Gradient" id="Gradient_nn2kd"]
 offsets = PackedFloat32Array(1)
-colors = PackedColorArray(1, 0.60784316, 0.27058825, 1)
+colors = PackedColorArray(1, 0.607843, 0.270588, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ds677"]
 gradient = SubResource("Gradient_nn2kd")
 width = 1920
 height = 1080
 
+[sub_resource type="ViewportTexture" id="ViewportTexture_nn2kd"]
+viewport_path = NodePath("BG/SubViewport")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ds677"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_uoy1m"]
+height = 1351
+noise = SubResource("FastNoiseLite_ds677")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4h1ww"]
+shader = SubResource("Shader_rkksm")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_uoy1m")
+shader_parameter/root_color = Color(0.152941, 0.105882, 0.101961, 1)
+shader_parameter/tip_color = Color(0, 0, 0, 1)
+shader_parameter/poster_color = 4.298000204155
+shader_parameter/fire_alpha = 1.0
+shader_parameter/fire_speed = Vector2(0.003, 0.032)
+shader_parameter/fire_aperture = 0.024
+shader_parameter/vignette_radius = 0.304
+shader_parameter/vignette_falloff = 0.235
+shader_parameter/noise_influence = 1.0
+
+[sub_resource type="Curve" id="Curve_nn2kd"]
+_data = [Vector2(0, 0), 0.0, 13.3469095, 0, 0, Vector2(0.13574663, 1), 0.0, 0.0, 0, 0, Vector2(0.9819005, 0.011235952), -3.310862, 0.0, 0, 0]
+point_count = 3
+
 [sub_resource type="Gradient" id="Gradient_uoy1m"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.2914573, 0.34170854, 0.44221106, 0.53266335, 0.6080402, 0.6834171, 0.74371856)
-colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.79899496, 0, 0, 0, 0.67839193, 0, 0, 0, 0.47738695, 0, 0, 0, 0.32160807, 0, 0, 0, 0.100502476, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0.291457, 0.341709, 0.442211, 0.532663, 0.60804, 0.683417, 0.743719)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.798995, 0, 0, 0, 0.678392, 0, 0, 0, 0.477387, 0, 0, 0, 0.321608, 0, 0, 0, 0.100502, 0, 0, 0, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_4h1ww"]
 gradient = SubResource("Gradient_uoy1m")
@@ -65,8 +166,8 @@ region = Rect2(0, 0, 302, 47)
 
 [sub_resource type="Gradient" id="Gradient_ds677"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.10050251, 0.22110553, 0.33668342, 0.4321608, 0.5276382, 0.6381909, 0.7236181, 0.8291457, 0.91457283, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8994975, 1, 1, 1, 0.7788945, 1, 1, 1, 0.6633166, 1, 1, 1, 0.56783926, 1, 1, 1, 0.47236183, 1, 1, 1, 0.3668342, 1, 1, 1, 0.20379677, 1, 1, 1, 0.15284759, 1, 1, 1, 0.05844173, 1, 1, 1, 0)
+offsets = PackedFloat32Array(0, 0.100503, 0.221106, 0.336683, 0.432161, 0.527638, 0.638191, 0.723618, 0.829146, 0.914573, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.899498, 1, 1, 1, 0.778894, 1, 1, 1, 0.663317, 1, 1, 1, 0.567839, 1, 1, 1, 0.472362, 1, 1, 1, 0.366834, 1, 1, 1, 0.203797, 1, 1, 1, 0.152848, 1, 1, 1, 0.0584417, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_uoy1m"]
 gradient = SubResource("Gradient_ds677")
@@ -74,7 +175,7 @@ height = 128
 fill_from = Vector2(1, 1)
 
 [sub_resource type="Curve" id="Curve_lodxa"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.27272725, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.272727, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2isxj"]
@@ -100,19 +201,25 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
-bg_color = Color(1, 0.6745098, 0.3254902, 1)
+bg_color = Color(1, 0.67451, 0.32549, 1)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 corner_detail = 6
+shadow_color = Color(0.9, 0.40500003, 0, 0.45882353)
+shadow_size = 15
+
+[sub_resource type="Curve" id="Curve_4h1ww"]
+_data = [Vector2(0, 0), 0.0, 17.382017, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uoy1m"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.9843137, 0.5137255, 0.25882354, 1)
+bg_color = Color(0.984314, 0.513726, 0.258824, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
@@ -129,7 +236,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.7642747, 0.33697656, 0.044755347, 1)
+bg_color = Color(0.764275, 0.336977, 0.0447553, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
@@ -146,7 +253,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.08544078, 0.08850441, 0.09696906, 1)
+bg_color = Color(0.0854408, 0.0885044, 0.0969691, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
@@ -160,8 +267,8 @@ corner_detail = 5
 
 [sub_resource type="Gradient" id="Gradient_bgpyi"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.16233766, 0.33766234, 0.48701298, 0.64935064, 0.7922078, 0.91558444)
-colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.83766234, 0, 0, 0, 0.66233766, 0, 0, 0, 0.512987, 0, 0, 0, 0.27058825, 0, 0, 0, 0.09803922, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0, 0.162338, 0.337662, 0.487013, 0.649351, 0.792208, 0.915584)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0.837662, 0, 0, 0, 0.662338, 0, 0, 0, 0.512987, 0, 0, 0, 0.270588, 0, 0, 0, 0.0980392, 0, 0, 0, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_xffmy"]
 gradient = SubResource("Gradient_bgpyi")
@@ -172,20 +279,20 @@ fill_from = Vector2(1, 1)
 shader = ExtResource("5_xffmy")
 shader_parameter/noise_scale = 20.0
 shader_parameter/grayscale = true
-shader_parameter/time_scale = 0.014000000665
+shader_parameter/time_scale = 0.014
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k5we2"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.02973707, 0.047318574, 0.047318574, 1)
+bg_color = Color(0.0297371, 0.0473186, 0.0473186, 1)
 corner_radius_top_left = 30
 corner_radius_top_right = 30
 corner_radius_bottom_right = 30
 corner_radius_bottom_left = 30
 corner_detail = 5
-shadow_color = Color(0.104395844, 0.13716301, 0.13716155, 1)
+shadow_color = Color(0.104396, 0.137163, 0.137162, 1)
 shadow_size = 7
 shadow_offset = Vector2(0, 7.37)
 
@@ -194,7 +301,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.08544078, 0.08850441, 0.09696906, 1)
+bg_color = Color(0.0854408, 0.0885044, 0.0969691, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
@@ -368,7 +475,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(986, 641.99994)]
+"values": [Vector2(986, 642)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -425,6 +532,54 @@ tracks/17/path = NodePath("DeckDeleteShow:CanTake")
 tracks/17/interp = 1
 tracks/17/loop_wrap = true
 tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Camera2D:position")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(960, 540)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("SFX/NoisyKnock:playing")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("SFX/DeepWoosh:playing")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("SFX/Woosh1sfx:playing")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
@@ -502,7 +657,7 @@ tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
 "times": PackedFloat32Array(0, 1.3),
-"transitions": PackedFloat32Array(0.2414839, 1),
+"transitions": PackedFloat32Array(0.241484, 1),
 "update": 0,
 "values": [Vector2(-25.985, 0), Vector2(0, 0)]
 }
@@ -516,7 +671,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0.0333333),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(986, 641.99994)]
+"values": [Vector2(986, 642)]
 }
 
 [sub_resource type="Animation" id="Animation_iold2"]
@@ -530,7 +685,7 @@ tracks/0/path = NodePath("Tutorial/HelpText:visible_ratio")
 tracks/0/interp = 0
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0.03333336, 0.06666666),
+"times": PackedFloat32Array(0.0333334, 0.0666667),
 "transitions": PackedFloat32Array(1, 1e-05),
 "update": 0,
 "values": [1.0, 0.0]
@@ -554,8 +709,8 @@ tracks/2/path = NodePath("Collector:position")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.13333333, 2.6333334, 3.2, 7.1397285, 7.244738, 7.3806605, 7.53, 7.6800003, 7.8100004, 7.94),
-"transitions": PackedFloat32Array(1, 0.29730183, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.133333, 2.63333, 3.2, 7.13973, 7.24474, 7.38066, 7.53, 7.68, 7.81, 7.94),
+"transitions": PackedFloat32Array(1, 0.297302, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector2(960, -242), Vector2(960, -242), Vector2(960, 38.105), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105), Vector2(960, 16.91), Vector2(960, 38.105)]
 }
@@ -566,8 +721,8 @@ tracks/3/path = NodePath("Collector/ArmTarget:position")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 4.0333333, 4.6, 6, 6.5),
-"transitions": PackedFloat32Array(1, 0.32987696, 1, 1, 1),
+"times": PackedFloat32Array(0, 4.03333, 4.6, 6, 6.5),
+"transitions": PackedFloat32Array(1, 0.329877, 1, 1, 1),
 "update": 0,
 "values": [Vector2(0, -258.02), Vector2(0, -258.02), Vector2(0, 289.06), Vector2(0, 289.06), Vector2(0, -587.455)]
 }
@@ -578,7 +733,7 @@ tracks/4/path = NodePath("Collector/Node/ArmContainer:Acceleration")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(2.0666666, 2.2999997, 6.6666665, 6.8666663),
+"times": PackedFloat32Array(2.06667, 2.3, 6.66667, 6.86667),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
 "values": [150.0, 1000.0, 1000.0, 150.0]
@@ -593,7 +748,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(5, 5.25, 5.5, 5.75, 6, 6.25, 6.5, 6.75, 7),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.0, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295, 0.17453292519943295, -0.17453292519943295]
+"values": [0.0, 0.174533, -0.174533, 0.174533, -0.174533, 0.174533, -0.174533, 0.174533, -0.174533]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -639,6 +794,54 @@ tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
 "times": PackedFloat32Array(7.13),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Camera2D:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0.47000003, 0.52, 0.59, 0.65, 0.71000004, 0.79999995, 0.86, 0.9211764, 0.9711763, 1.0411763, 1.1011763, 1.1611764, 1.2511764, 1.3111763, 1.4275184, 1.4775183, 1.5475183, 1.6075183, 1.6675184, 1.7575183, 1.8175184),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(960, 540), Vector2(959.81, 540), Vector2(962.28, 540), Vector2(952.64, 540), Vector2(975.84, 540), Vector2(957.36, 540), Vector2(960, 540), Vector2(960, 540), Vector2(959.81, 540), Vector2(962.28, 540), Vector2(952.64, 540), Vector2(975.84, 540), Vector2(957.36, 540), Vector2(960, 540), Vector2(960, 540), Vector2(959.81, 540), Vector2(962.28, 540), Vector2(952.64, 540), Vector2(975.84, 540), Vector2(957.36, 540), Vector2(960, 540)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("SFX/NoisyKnock:playing")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0.55, 0.71, 0.92, 1.19, 1.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [true, false, true, false, true]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("SFX/DeepWoosh:playing")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(2.25),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("SFX/Woosh1sfx:playing")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(4.12),
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [true]
@@ -689,7 +892,7 @@ tracks/3/path = NodePath("Collector:position")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.73333335),
+"times": PackedFloat32Array(0, 0.733333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [Vector2(960, 38.105), Vector2(960, -242)]
@@ -705,8 +908,8 @@ tracks/0/path = NodePath("Collector:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.73333335),
-"transitions": PackedFloat32Array(0.07966006, 1),
+"times": PackedFloat32Array(0, 0.733333),
+"transitions": PackedFloat32Array(0.0796601, 1),
 "update": 0,
 "values": [Vector2(960, -281.075), Vector2(960, 71.37)]
 }
@@ -729,7 +932,7 @@ tracks/2/path = NodePath("Collector/Node/ArmContainer/Arm:visible")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.06666666),
+"times": PackedFloat32Array(0.0666667),
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [false]
@@ -741,7 +944,7 @@ tracks/3/path = NodePath("Collector/Node/ArmContainer/Jar2:visible")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0.06666666),
+"times": PackedFloat32Array(0.0666667),
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [false]
@@ -753,7 +956,7 @@ tracks/4/path = NodePath("SelectedToDelete:CanTake")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.16666666),
+"times": PackedFloat32Array(0.166667),
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [true]
@@ -814,7 +1017,7 @@ tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.7),
-"transitions": PackedFloat32Array(1, 0.27739245),
+"transitions": PackedFloat32Array(1, 0.277392),
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
 }
@@ -846,8 +1049,45 @@ random_volume_offset_db = 1.0
 streams_count = 1
 stream_0/stream = ExtResource("12_nn2kd")
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_4h1ww"]
+random_pitch = 1.2
+streams_count = 1
+stream_0/stream = ExtResource("13_4h1ww")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_v8u1n"]
+random_pitch = 1.1
+random_volume_offset_db = 2.0
+streams_count = 1
+stream_0/stream = ExtResource("14_uoy1m")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_k5we2"]
+random_pitch = 1.3
+random_volume_offset_db = 2.0
+streams_count = 1
+stream_0/stream = ExtResource("16_k5we2")
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uoy1m"]
-size = Vector2(236, 316)
+size = Vector2(236, 221)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_k5we2"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_v8u1n"]
+height = 1351
+noise = SubResource("FastNoiseLite_k5we2")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bkki6"]
+shader = SubResource("Shader_rkksm")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_v8u1n")
+shader_parameter/root_color = Color(0.29411766, 0.105882354, 0.101960786, 1)
+shader_parameter/tip_color = Color(0.05882353, 0, 0, 1)
+shader_parameter/poster_color = 3.9270001865325
+shader_parameter/fire_alpha = 1.0
+shader_parameter/fire_speed = Vector2(0.003, 0.032)
+shader_parameter/fire_aperture = 0.024
+shader_parameter/vignette_radius = 0.304
+shader_parameter/vignette_falloff = 0.235
+shader_parameter/noise_influence = 1.0
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_dbmlb")
@@ -862,76 +1102,114 @@ offset_left = -4789.0
 offset_top = -4689.0
 offset_right = 4733.0
 offset_bottom = 4833.0
-color = Color(0.014275229, 0.0142752165, 0.014275211, 1)
+color = Color(0.0142752, 0.0142752, 0.0142752, 1)
 metadata/_edit_lock_ = true
 
 [node name="CollumsContainer2" type="Node2D" parent="BG"]
-modulate = Color(0.23031491, 0.23031494, 0.23031494, 1)
+modulate = Color(0.230315, 0.230315, 0.230315, 1)
 position = Vector2(1007, 51)
 scale = Vector2(0.845, 0.845)
 
 [node name="Collums" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.625, 1.625)
-color = Color(0.40069804, 0.4006976, 0.40069768, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.400698, 0.400698, 0.400698, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums2" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.645, 1.645)
-color = Color(0.5449743, 0.54497427, 0.54497427, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.544974, 0.544974, 0.544974, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums3" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.66, 1.66)
-color = Color(0.40069804, 0.4006976, 0.40069768, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+color = Color(0.400698, 0.400698, 0.400698, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1224.68, 59.9106, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums4" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.68, 1.68)
-color = Color(0.5449743, 0.54497427, 0.54497427, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.544974, 0.544974, 0.544974, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums5" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.695, 1.695)
-color = Color(0.40069804, 0.4006976, 0.40069768, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+color = Color(0.400698, 0.400698, 0.400698, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1224.68, 59.9106, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums6" type="Polygon2D" parent="BG/CollumsContainer2"]
 position = Vector2(0, 576)
 scale = Vector2(1.715, 1.715)
-color = Color(0.5449743, 0.54497427, 0.54497427, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.385803, 792.81006, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1137.1195, 851.49524, 1598.6489, 813.0294, 1600.9658, -182.4718, -451.0487, -224.94858, -723.67236, 769.00806)
+color = Color(0.544974, 0.544974, 0.544974, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.3858, 792.81, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1137.12, 851.495, 1598.65, 813.029, 1600.97, -182.472, -451.049, -224.949, -723.672, 769.008)
 
-[node name="Vignette" type="Sprite2D" parent="BG"]
+[node name="Vignette2" type="Sprite2D" parent="BG"]
 material = SubResource("ShaderMaterial_bgpyi")
 position = Vector2(960, 540)
-scale = Vector2(1.12, 1.12)
+scale = Vector2(1.144, 1.144)
 texture = SubResource("GradientTexture2D_ds677")
 metadata/_edit_lock_ = true
+
+[node name="VignetteRender" type="Sprite2D" parent="BG"]
+position = Vector2(960, 540)
+scale = Vector2(12.000002, 12.000002)
+texture = SubResource("ViewportTexture_nn2kd")
+
+[node name="SubViewport" type="SubViewport" parent="BG"]
+transparent_bg = true
+snap_2d_transforms_to_pixel = true
+snap_2d_vertices_to_pixel = true
+size = Vector2i(160, 90)
+
+[node name="Vignette" type="Sprite2D" parent="BG/SubViewport"]
+material = SubResource("ShaderMaterial_4h1ww")
+position = Vector2(80, 45)
+scale = Vector2(0.094, 0.094)
+texture = SubResource("GradientTexture2D_ds677")
+metadata/_edit_lock_ = true
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="BG/SubViewport"]
+position = Vector2(80, 4.155)
+amount = 1
+lifetime = 3.0
+randomness = 0.39
+lifetime_randomness = 0.55
+emission_shape = 3
+emission_rect_extents = Vector2(80, 7.863)
+direction = Vector2(0, 1)
+gravity = Vector2(0, 1.748)
+initial_velocity_min = 6.15
+initial_velocity_max = 26.18
+orbit_velocity_min = -0.04
+orbit_velocity_max = 0.03
+angle_min = -33.0
+angle_max = 200.9
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("Curve_nn2kd")
+color = Color(0.20392157, 0.1882353, 0.18039216, 1)
 
 [node name="TableContainer" type="Node2D" parent="BG"]
 unique_name_in_owner = true
 position = Vector2(960, 1126)
 
 [node name="Shadow" type="Sprite2D" parent="BG/TableContainer"]
-position = Vector2(272.99994, 73.99997)
-scale = Vector2(20.929688, 19.546875)
+position = Vector2(273, 74)
+scale = Vector2(20.9297, 19.5469)
 texture = SubResource("GradientTexture2D_4h1ww")
 metadata/_edit_lock_ = true
 
 [node name="Shadow2" type="Sprite2D" parent="BG/TableContainer"]
-position = Vector2(387.99994, 587.9999)
-scale = Vector2(20.929688, 19.546875)
+position = Vector2(388, 588)
+scale = Vector2(20.9297, 19.5469)
 texture = SubResource("GradientTexture2D_4h1ww")
 metadata/_edit_lock_ = true
 
@@ -939,22 +1217,22 @@ metadata/_edit_lock_ = true
 position = Vector2(0, -204.52)
 
 [node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table"]
-modulate = Color(0.44930574, 1.1053132, 1.5790963, 1)
-position = Vector2(-3.1526506, 412.73846)
-scale = Vector2(6.3054194, 35.170654)
+modulate = Color(0.449306, 1.10531, 1.5791, 1)
+position = Vector2(-3.15265, 412.738)
+scale = Vector2(6.30542, 35.1707)
 texture = SubResource("AtlasTexture_xffmy")
 metadata/_edit_lock_ = true
 
 [node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table"]
 modulate = Color(0.449, 1.105, 1.579, 1)
 position = Vector2(0, -89.465)
-scale = Vector2(4.2648997, 3.81)
+scale = Vector2(4.2649, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 
 [node name="Gradient2" type="Sprite2D" parent="BG/TableContainer/Table"]
-modulate = Color(0.10920528, 0.08184723, 0.06588837, 0.5294118)
-position = Vector2(1.8000603e-05, 187.52002)
-scale = Vector2(20, 4.265625)
+modulate = Color(0.109205, 0.0818472, 0.0658884, 0.529412)
+position = Vector2(1.80006e-05, 187.52)
+scale = Vector2(20, 4.26563)
 texture = SubResource("GradientTexture2D_uoy1m")
 metadata/_edit_lock_ = true
 
@@ -972,7 +1250,7 @@ angle_max = 720.0
 scale_amount_min = 8.0
 scale_amount_max = 12.0
 scale_amount_curve = SubResource("Curve_lodxa")
-color = Color(0.68235296, 0.4, 0.27058825, 1)
+color = Color(0.682353, 0.4, 0.270588, 1)
 
 [node name="PlayingArea" parent="BG/TableContainer/Table" instance=ExtResource("2_bgpyi")]
 unique_name_in_owner = true
@@ -989,22 +1267,22 @@ position = Vector2(0, 236)
 scale = Vector2(1.205, 1)
 
 [node name="tableBody" type="Sprite2D" parent="BG/TableContainer/Table2"]
-modulate = Color(0.56712973, 1.3764039, 1.9608799, 1)
-position = Vector2(-3.2480876, 412.46884)
-scale = Vector2(6.302831, 35.18991)
+modulate = Color(0.56713, 1.3764, 1.96088, 1)
+position = Vector2(-3.24809, 412.469)
+scale = Vector2(6.30283, 35.1899)
 texture = SubResource("AtlasTexture_xffmy")
 metadata/_edit_lock_ = true
 
 [node name="tableHeader" type="Sprite2D" parent="BG/TableContainer/Table2"]
-modulate = Color(0.56712973, 1.3764039, 1.9608799, 1)
+modulate = Color(0.56713, 1.3764, 1.96088, 1)
 position = Vector2(0, -89.465)
-scale = Vector2(4.2648997, 3.81)
+scale = Vector2(4.2649, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 
 [node name="Hand" parent="BG/TableContainer/Table2" instance=ExtResource("2_bgpyi")]
 unique_name_in_owner = true
-position = Vector2(0, -294.00006)
-scale = Vector2(0.82987547, 1)
+position = Vector2(0, -294)
+scale = Vector2(0.829875, 1)
 max_fan_angle = 0.0
 card_spacing = 250.49
 curve_y = 0.0
@@ -1017,11 +1295,10 @@ shape = SubResource("RectangleShape2D_c30nr")
 unique_name_in_owner = true
 z_index = 1
 clip_contents = false
-offset_left = 0.23021144
+offset_left = 0.230211
 offset_top = -106.0
-offset_right = 1.2302114
+offset_right = 1.23021
 offset_bottom = -90.0
-focus_behavior_recursive = 1
 mouse_filter = 2
 theme_override_constants/outline_size = 30
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
@@ -1032,30 +1309,12 @@ scroll_active = false
 autowrap_mode = 0
 horizontal_alignment = 1
 
-[node name="RoundsLabel" type="RichTextLabel" parent="BG/TableContainer/Table2"]
-unique_name_in_owner = true
-clip_contents = false
-offset_left = -0.829895
-offset_top = 24.0
-offset_right = 0.17010498
-offset_bottom = 40.0
-focus_behavior_recursive = 1
-mouse_filter = 2
-theme_override_constants/outline_size = 30
-theme_override_fonts/normal_font = ExtResource("8_t0f1v")
-theme_override_font_sizes/normal_font_size = 34
-bbcode_enabled = true
-text = "Round : [color=gold]1/5[/color]"
-scroll_active = false
-autowrap_mode = 0
-horizontal_alignment = 1
-
 [node name="ProgressBar" type="ProgressBar" parent="BG/TableContainer/Table2"]
 unique_name_in_owner = true
-modulate = Color(0.9362861, 0.6625812, 0.08385903, 1)
-offset_left = -153.52695
+modulate = Color(0.9998751, 0.9327917, 0.93948644, 1)
+offset_left = -153.52692
 offset_top = -63.0
-offset_right = 149.54361
+offset_right = 149.54407
 offset_bottom = 2.0
 theme_override_styles/background = SubResource("StyleBoxFlat_nn2kd")
 theme_override_styles/fill = SubResource("StyleBoxFlat_ds677")
@@ -1064,15 +1323,51 @@ value = 50.0
 allow_greater = true
 show_percentage = false
 script = ExtResource("7_ds677")
-From = Color(1, 1, 1, 1)
-To = Color(0.93045455, 0.63169837, 7.70092e-06, 1)
-Freq = 1.1
+From = Color(1, 0.93333334, 0.9411765, 1)
+To = Color(0.930455, 0.631698, 7.70092e-06, 1)
+Freq = 2.39
+
+[node name="TurnFireFX" type="CPUParticles2D" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+z_index = 1
+position = Vector2(0, 58)
+emitting = false
+lifetime = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(80.035, 1)
+gravity = Vector2(0, -121.35)
+orbit_velocity_min = -0.18
+orbit_velocity_max = 0.19
+angle_min = -571.2
+angle_max = 321.3
+scale_amount_min = 5.0
+scale_amount_max = 16.58
+scale_amount_curve = SubResource("Curve_4h1ww")
+color = Color(1, 0.1764706, 0, 1)
+
+[node name="RoundsLabel" type="RichTextLabel" parent="BG/TableContainer/Table2"]
+unique_name_in_owner = true
+z_index = 1
+clip_contents = false
+offset_left = -0.829895
+offset_top = 24.0
+offset_right = 0.170105
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_constants/outline_size = 30
+theme_override_fonts/normal_font = ExtResource("8_t0f1v")
+theme_override_font_sizes/normal_font_size = 34
+bbcode_enabled = true
+text = "Turn - [color=gold]1/3[/color]"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
 
 [node name="PlayButton" type="Button" parent="BG/TableContainer/Table2"]
 unique_name_in_owner = true
-offset_left = 170.12448
+offset_left = 170.124
 offset_top = -107.0
-offset_right = 315.35263
+offset_right = 315.353
 offset_bottom = 2.0
 focus_mode = 0
 theme_override_constants/outline_size = 23
@@ -1088,7 +1383,7 @@ text = "Play"
 unique_name_in_owner = true
 offset_left = -319.923
 offset_top = -107.0
-offset_right = -174.69485
+offset_right = -174.695
 offset_bottom = 2.0
 focus_mode = 0
 theme_override_constants/outline_size = 23
@@ -1101,66 +1396,73 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_v8u1n")
 text = "Deck"
 
 [node name="Gradient" type="Sprite2D" parent="BG/TableContainer/Table2"]
-modulate = Color(1, 1, 1, 0.32156864)
-position = Vector2(0.8298478, 243.00003)
-scale = Vector2(19.968878, 5.7499995)
+modulate = Color(1, 1, 1, 0.321569)
+position = Vector2(0.829848, 243)
+scale = Vector2(19.9689, 5.75)
 texture = SubResource("GradientTexture2D_xffmy")
 metadata/_edit_lock_ = true
 
 [node name="CollumsContainer" type="Node2D" parent="BG"]
-position = Vector2(1026.435, 0)
+position = Vector2(1026.44, 0)
 
 [node name="Collums" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.625, 1.625)
-color = Color(0.22670749, 0.22670752, 0.22670743, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.226707, 0.226708, 0.226707, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums2" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.645, 1.645)
-color = Color(0.30692253, 0.30692273, 0.3069227, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.306923, 0.306923, 0.306923, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums3" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.66, 1.66)
-color = Color(0.22670749, 0.22670752, 0.22670743, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+color = Color(0.226707, 0.226708, 0.226707, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1224.68, 59.9106, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums4" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.68, 1.68)
-color = Color(0.30692253, 0.30692273, 0.3069227, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.306923, 0.306923, 0.306923, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums5" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.695, 1.695)
-color = Color(0.22670749, 0.22670752, 0.22670743, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1224.6833, 59.9106, 1220, -115, -83, -136, -101, 696)
+color = Color(0.226707, 0.226708, 0.226707, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1224.68, 59.9106, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collums6" type="Polygon2D" parent="BG/CollumsContainer"]
 position = Vector2(0, 576)
 scale = Vector2(1.715, 1.715)
-color = Color(0.30692253, 0.30692273, 0.3069227, 1)
-offset = Vector2(-624, -307.07693)
-polygon = PackedVector2Array(33.23077, 700.9231, 33.23077, 70.76924, 92.30769, 11.69231, 92.30769, -67.07693, 1076.9231, -67.07693, 1076.9231, 11.69231, 1136.0001, 70.76924, 1136.0001, 740.3077, 1243, 744, 1220, -115, -83, -136, -101, 696)
+color = Color(0.306923, 0.306923, 0.306923, 1)
+offset = Vector2(-624, -307.077)
+polygon = PackedVector2Array(33.2308, 700.923, 33.2308, 70.7692, 92.3077, 11.6923, 92.3077, -67.0769, 1076.92, -67.0769, 1076.92, 11.6923, 1136, 70.7692, 1136, 740.308, 1243, 744, 1220, -115, -83, -136, -101, 696)
 
 [node name="Collector" type="Node2D" parent="."]
+unique_name_in_owner = true
 z_index = 15
 position = Vector2(960, -242)
 
+[node name="Polygon2D2" type="Polygon2D" parent="Collector"]
+position = Vector2(3, 132)
+scale = Vector2(0.79, 0.79)
+color = Color(0, 0, 0, 0.4392157)
+polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, 179.519, -919.221, -173.646, -926.816, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
+
 [node name="Polygon2D" type="Polygon2D" parent="Collector"]
 material = SubResource("ShaderMaterial_lodxa")
-position = Vector2(-9.820007, 116.185)
+position = Vector2(-9.82001, 116.185)
 scale = Vector2(0.79, 0.79)
-polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, 179.51892, -919.22144, -173.64563, -926.8164, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
+polygon = PackedVector2Array(-234, -54, -226, -19, -199, 22, -167, 46, -125, 57, -69, 71, -7, 75, 47, 72, 103, 67, 145, 56, 188, 38, 223, 14, 247, -13, 268, -63, 274, -115, 274, -159, 267, -184, 243, -256, 210, -460, 179.519, -919.221, -173.646, -926.816, -181, -469, -194, -300, -235, -198, -242, -166, -238, -113, -240, -87)
 
 [node name="ArmTarget" type="Marker2D" parent="Collector"]
 position = Vector2(0, -20.775)
@@ -1168,8 +1470,9 @@ position = Vector2(0, -20.775)
 [node name="Node" type="Node" parent="Collector"]
 
 [node name="ArmContainer" type="Node2D" parent="Collector/Node" node_paths=PackedStringArray("TargetNode")]
+unique_name_in_owner = true
 z_index = 15
-position = Vector2(960, 227.55885)
+position = Vector2(960, -262.775)
 script = ExtResource("6_c30nr")
 Acceleration = 150.0
 Angle = 0.0
@@ -1178,42 +1481,54 @@ TargetNode = NodePath("../../ArmTarget")
 
 [node name="Jar" type="Sprite2D" parent="Collector/Node/ArmContainer"]
 visible = false
-position = Vector2(-401, 272.93994)
+position = Vector2(-401, 272.94)
 scale = Vector2(2.61, 2.61)
 texture = ExtResource("8_rkksm")
 
 [node name="Jar2" type="Sprite2D" parent="Collector/Node/ArmContainer"]
 visible = false
-position = Vector2(393, 272.93994)
+position = Vector2(393, 272.94)
 scale = Vector2(2.61, 2.61)
 texture = ExtResource("8_rkksm")
 
 [node name="Arm" type="Polygon2D" parent="Collector/Node/ArmContainer"]
 material = SubResource("ShaderMaterial_lodxa")
-position = Vector2(-444, -160.99998)
+position = Vector2(-444, -161)
 scale = Vector2(1, 0.79)
-polygon = PackedVector2Array(-179.74683, 137.97467, -167.0886, 207.59492, -139.24048, 260.7595, -92.40506, 315.18985, -93.67087, 349.36707, -106.3291, 379.74683, -118.987335, 427.84808, -108.86075, 459.49365, -94.93671, 473.41772, -74.68353, 469.62024, -77.21518, 446.83545, -84.81012, 422.7848, -74.68353, 384.81012, -55.696198, 354.43036, -53.16455, 392.40506, -44.303772, 425.31644, -21.518982, 451.89874, 1.2658081, 463.29114, 24.05066, 458.22784, 29.113953, 445.5696, 18.987366, 427.84808, -1.2658081, 422.7848, -15.18988, 401.2658, -20.253143, 365.82275, -15.18988, 346.83545, 0, 353.16455, 16.455688, 377.21518, 34.177246, 389.8734, 46.83545, 392.40506, 72.15192, 396.2025, 87.3418, 382.27847, 84.81012, 365.82275, 53.16455, 353.16455, 36.708862, 337.97467, 27.848083, 325.31644, 35.443054, 306.3291, 53.16455, 303.79745, 70.88611, 312.6582, 75.9494, 322.7848, 82.2785, 336.70886, 83.54431, 346.83545, 98.73419, 363.29114, 118.987366, 354.43036, 124.05066, 337.97467, 112.658264, 297.46835, 88.607605, 277.21518, 55.696228, 267.0886, 15.18988, 262.0253, 2.5316772, 244.30379, -16.455688, 222.78479, -48.101257, 177.21518, -75.94934, 118.987335, -87, 0.9303589, -74.68353, -96.202545, -45, -257.2975, -7, -499.06964, -142, -509.19623, -151, -280.0823, -174.68353, -108.86078, -187, 28.778442)
+polygon = PackedVector2Array(-179.747, 137.975, -167.089, 207.595, -139.24, 260.759, -92.4051, 315.19, -93.6709, 349.367, -106.329, 379.747, -118.987, 427.848, -108.861, 459.494, -94.9367, 473.418, -74.6835, 469.62, -77.2152, 446.835, -84.8101, 422.785, -74.6835, 384.81, -55.6962, 354.43, -53.1646, 392.405, -44.3038, 425.316, -21.519, 451.899, 1.26581, 463.291, 24.0507, 458.228, 29.114, 445.57, 18.9874, 427.848, -1.26581, 422.785, -15.1899, 401.266, -20.2531, 365.823, -15.1899, 346.835, 0, 353.165, 16.4557, 377.215, 34.1772, 389.873, 46.8354, 392.405, 72.1519, 396.203, 87.3418, 382.278, 84.8101, 365.823, 53.1646, 353.165, 36.7089, 337.975, 27.8481, 325.316, 35.4431, 306.329, 53.1646, 303.797, 70.8861, 312.658, 75.9494, 322.785, 82.2785, 336.709, 83.5443, 346.835, 98.7342, 363.291, 118.987, 354.43, 124.051, 337.975, 112.658, 297.468, 88.6076, 277.215, 55.6962, 267.089, 15.1899, 262.025, 2.53168, 244.304, -16.4557, 222.785, -48.1013, 177.215, -75.9493, 118.987, -87, 0.930359, -74.6835, -96.2025, -45, -257.297, -7, -499.07, -142, -509.196, -151, -280.082, -174.684, -108.861, -187, 28.7784)
+
+[node name="Arm3" type="Polygon2D" parent="Collector/Node/ArmContainer/Arm"]
+z_index = -1
+position = Vector2(17, 26.633606)
+color = Color(0, 0, 0, 0.6627451)
+polygon = PackedVector2Array(-179.747, 137.975, -167.089, 207.595, -139.24, 260.759, -92.4051, 315.19, -93.6709, 349.367, -106.329, 379.747, -118.987, 427.848, -108.861, 459.494, -94.9367, 473.418, -74.6835, 469.62, -77.2152, 446.835, -84.8101, 422.785, -74.6835, 384.81, -55.6962, 354.43, -53.1646, 392.405, -44.3038, 425.316, -21.519, 451.899, 1.26581, 463.291, 24.0507, 458.228, 29.114, 445.57, 18.9874, 427.848, -1.26581, 422.785, -15.1899, 401.266, -20.2531, 365.823, -15.1899, 346.835, 0, 353.165, 16.4557, 377.215, 34.1772, 389.873, 46.8354, 392.405, 72.1519, 396.203, 87.3418, 382.278, 84.8101, 365.823, 53.1646, 353.165, 36.7089, 337.975, 27.8481, 325.316, 35.4431, 306.329, 53.1646, 303.797, 70.8861, 312.658, 75.9494, 322.785, 82.2785, 336.709, 83.5443, 346.835, 98.7342, 363.291, 118.987, 354.43, 124.051, 337.975, 112.658, 297.468, 88.6076, 277.215, 55.6962, 267.089, 15.1899, 262.025, 2.53168, 244.304, -16.4557, 222.785, -48.1013, 177.215, -75.9493, 118.987, -87, 0.930359, -74.6835, -96.2025, -45, -257.297, -7, -499.07, -142, -509.196, -151, -280.082, -174.684, -108.861, -187, 28.7784)
 
 [node name="Arm2" type="Polygon2D" parent="Collector/Node/ArmContainer"]
 material = SubResource("ShaderMaterial_lodxa")
-position = Vector2(457, -160.99997)
-rotation = 3.1415927
+position = Vector2(457, -161)
+rotation = 3.14159
 scale = Vector2(1, -0.79)
-polygon = PackedVector2Array(-179.74683, 137.97467, -167.0886, 207.59492, -139.24048, 260.7595, -92.40506, 315.18985, -93.67087, 349.36707, -106.3291, 379.74683, -118.987335, 427.84808, -108.86075, 459.49365, -94.93671, 473.41772, -74.68353, 469.62024, -75, 456.96204, -77.21518, 446.83545, -84.81012, 422.7848, -74.68353, 384.81012, -55.696198, 354.43036, -53.16455, 392.40506, -44.303772, 425.31644, -21.518982, 451.89874, 1.2658081, 463.29114, 24.05066, 458.22784, 29.113953, 445.5696, 18.987366, 427.84808, -1.2658081, 422.7848, -15.18988, 401.2658, -20.253143, 365.82275, -15.18988, 346.83545, 0, 353.16455, 16.455688, 377.21518, 34.177246, 389.8734, 46.83545, 392.40506, 72.15192, 396.2025, 87.3418, 382.27847, 84.81012, 365.82275, 53.16455, 353.16455, 36.708862, 337.97467, 27.848083, 325.31644, 35.443054, 306.3291, 53.16455, 303.79745, 70.88611, 312.6582, 75.9494, 322.7848, 82.2785, 336.70886, 83.54431, 346.83545, 98.73419, 363.29114, 118.987366, 354.43036, 124.05066, 337.97467, 112.658264, 297.46835, 88.607605, 277.21518, 55.696228, 267.0886, 15.18988, 262.0253, 2.5316772, 244.30379, -16.455688, 222.78479, -48.101257, 177.21518, -75.94934, 118.987335, -85, 14.85437, -74.68353, -96.202545, -40, -224.38614, 68, -543.3735, -64, -618.057, -150, -261.09503, -174.68353, -108.86078, -190, 9.791046)
+polygon = PackedVector2Array(-179.747, 137.975, -167.089, 207.595, -139.24, 260.759, -92.4051, 315.19, -93.6709, 349.367, -106.329, 379.747, -118.987, 427.848, -108.861, 459.494, -94.9367, 473.418, -74.6835, 469.62, -75, 456.962, -77.2152, 446.835, -84.8101, 422.785, -74.6835, 384.81, -55.6962, 354.43, -53.1646, 392.405, -44.3038, 425.316, -21.519, 451.899, 1.26581, 463.291, 24.0507, 458.228, 29.114, 445.57, 18.9874, 427.848, -1.26581, 422.785, -15.1899, 401.266, -20.2531, 365.823, -15.1899, 346.835, 0, 353.165, 16.4557, 377.215, 34.1772, 389.873, 46.8354, 392.405, 72.1519, 396.203, 87.3418, 382.278, 84.8101, 365.823, 53.1646, 353.165, 36.7089, 337.975, 27.8481, 325.316, 35.4431, 306.329, 53.1646, 303.797, 70.8861, 312.658, 75.9494, 322.785, 82.2785, 336.709, 83.5443, 346.835, 98.7342, 363.291, 118.987, 354.43, 124.051, 337.975, 112.658, 297.468, 88.6076, 277.215, 55.6962, 267.089, 15.1899, 262.025, 2.53168, 244.304, -16.4557, 222.785, -48.1013, 177.215, -75.9493, 118.987, -85, 14.8544, -74.6835, -96.2025, -40, -224.386, 68, -543.373, -64, -618.057, -150, -261.095, -174.684, -108.861, -190, 9.79105)
+
+[node name="Arm4" type="Polygon2D" parent="Collector/Node/ArmContainer/Arm2"]
+z_index = -1
+position = Vector2(-16.999878, 26.633606)
+color = Color(0, 0, 0, 0.6627451)
+polygon = PackedVector2Array(-179.747, 137.975, -167.089, 207.595, -139.24, 260.759, -92.4051, 315.19, -93.6709, 349.367, -106.329, 379.747, -118.987, 427.848, -108.861, 459.494, -94.9367, 473.418, -74.6835, 469.62, -75, 456.962, -77.2152, 446.835, -84.8101, 422.785, -74.6835, 384.81, -55.6962, 354.43, -53.1646, 392.405, -44.3038, 425.316, -21.519, 451.899, 1.26581, 463.291, 24.0507, 458.228, 29.114, 445.57, 18.9874, 427.848, -1.26581, 422.785, -15.1899, 401.266, -20.2531, 365.823, -15.1899, 346.835, 0, 353.165, 16.4557, 377.215, 34.1772, 389.873, 46.8354, 392.405, 72.1519, 396.203, 87.3418, 382.278, 84.8101, 365.823, 53.1646, 353.165, 36.7089, 337.975, 27.8481, 325.316, 35.4431, 306.329, 53.1646, 303.797, 70.8861, 312.658, 75.9494, 322.785, 82.2785, 336.709, 83.5443, 346.835, 98.7342, 363.291, 118.987, 354.43, 124.051, 337.975, 112.658, 297.468, 88.6076, 277.215, 55.6962, 267.089, 15.1899, 262.025, 2.53168, 244.304, -16.4557, 222.785, -48.1013, 177.215, -75.9493, 118.987, -85, 14.8544, -74.6835, -96.2025, -40, -224.386, 68, -543.373, -64, -618.057, -150, -261.095, -174.684, -108.861, -190, 9.79105)
 
 [node name="Eye" type="Node2D" parent="Collector"]
-position = Vector2(-106.82001, 101.185)
+position = Vector2(-106.82, 101.185)
 
 [node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye"]
 position = Vector2(-6, 9)
-color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+color = Color(0.114897, 0.114897, 0.114897, 1)
 offset = Vector2(-750, -107)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye"]
 position = Vector2(16, -21)
 scale = Vector2(0.865, 0.865)
-color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+color = Color(0.0807833, 0.0807833, 0.0807833, 1)
 offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
@@ -1225,20 +1540,20 @@ offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Eye2" type="Node2D" parent="Collector"]
-position = Vector2(106.00006, 71.630005)
-rotation = -0.2617994
+position = Vector2(106, 71.63)
+rotation = -0.261799
 scale = Vector2(-1, 1)
 
 [node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye2"]
 position = Vector2(-6, 9)
-color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+color = Color(0.114897, 0.114897, 0.114897, 1)
 offset = Vector2(-750, -107)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye2"]
 position = Vector2(16, -21)
 scale = Vector2(0.865, 0.865)
-color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+color = Color(0.0807833, 0.0807833, 0.0807833, 1)
 offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
@@ -1250,20 +1565,20 @@ offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Eye3" type="Node2D" parent="Collector"]
-position = Vector2(-96.000015, -8.369995)
-rotation = 1.8325958
+position = Vector2(-96, -8.37)
+rotation = 1.8326
 scale = Vector2(-1, 1)
 
 [node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye3"]
 position = Vector2(-6, 9)
-color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+color = Color(0.114897, 0.114897, 0.114897, 1)
 offset = Vector2(-750, -107)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye3"]
 position = Vector2(16, -21)
 scale = Vector2(0.865, 0.865)
-color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+color = Color(0.0807833, 0.0807833, 0.0807833, 1)
 offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
@@ -1275,20 +1590,20 @@ offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Eye4" type="Node2D" parent="Collector"]
-position = Vector2(-1.0000153, 27.630005)
-rotation = 0.5235988
+position = Vector2(-1.00002, 27.63)
+rotation = 0.523599
 scale = Vector2(-1, 1)
 
 [node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye4"]
 position = Vector2(-6, 9)
-color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+color = Color(0.114897, 0.114897, 0.114897, 1)
 offset = Vector2(-750, -107)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye4"]
 position = Vector2(16, -21)
 scale = Vector2(0.865, 0.865)
-color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+color = Color(0.0807833, 0.0807833, 0.0807833, 1)
 offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
@@ -1300,20 +1615,20 @@ offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Eye5" type="Node2D" parent="Collector"]
-position = Vector2(108.999985, -60.369995)
-rotation = -0.7853982
+position = Vector2(109, -60.37)
+rotation = -0.785398
 scale = Vector2(-1, 1)
 
 [node name="Polygon2D2" type="Polygon2D" parent="Collector/Eye5"]
 position = Vector2(-6, 9)
-color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+color = Color(0.114897, 0.114897, 0.114897, 1)
 offset = Vector2(-750, -107)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
 [node name="Polygon2D3" type="Polygon2D" parent="Collector/Eye5"]
 position = Vector2(16, -21)
 scale = Vector2(0.865, 0.865)
-color = Color(0.080783345, 0.080783345, 0.080783345, 1)
+color = Color(0.0807833, 0.0807833, 0.0807833, 1)
 offset = Vector2(-772, -77)
 polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 786, 93, 772, 77, 755, 70, 736, 68, 723, 77, 714, 88, 710, 101, 713, 114, 717, 124)
 
@@ -1328,25 +1643,25 @@ polygon = PackedVector2Array(728, 133, 749, 142, 769, 141, 783, 132, 792, 117, 7
 position = Vector2(3, 158.63)
 
 [node name="Polygon2D4" type="Polygon2D" parent="Collector/Mouth"]
-position = Vector2(6.1035156e-05, -18.369995)
+position = Vector2(6.10352e-05, -18.37)
 scale = Vector2(0.675, 0.675)
-color = Color(0.103743516, 0.10374353, 0.103743516, 1)
-offset = Vector2(-1293.4814, -225.14813)
-polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+color = Color(0.103744, 0.103744, 0.103744, 1)
+offset = Vector2(-1293.48, -225.148)
+polygon = PackedVector2Array(1192.74, 211.815, 1200.15, 222.185, 1213.48, 232.556, 1231.26, 237, 1266.81, 238.481, 1293.48, 238.481, 1320.15, 238.481, 1351.26, 235.519, 1371.85, 231.111, 1389.78, 217.741, 1397.04, 204.444, 1380.89, 202.926, 1358.67, 204.407, 1327.56, 214.778, 1302.37, 217.741, 1291.85, 217.778, 1269.78, 216.259, 1250.37, 211.852, 1217.93, 205.889, 1203.11, 207.37)
 
 [node name="Polygon2D5" type="Polygon2D" parent="Collector/Mouth"]
-position = Vector2(6.1035156e-05, -18.369995)
+position = Vector2(6.10352e-05, -18.37)
 scale = Vector2(0.575, 0.575)
-color = Color(0.06879827, 0.06879828, 0.06879828, 1)
-offset = Vector2(-1293.4814, -225.14813)
-polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+color = Color(0.0687983, 0.0687983, 0.0687983, 1)
+offset = Vector2(-1293.48, -225.148)
+polygon = PackedVector2Array(1192.74, 211.815, 1200.15, 222.185, 1213.48, 232.556, 1231.26, 237, 1266.81, 238.481, 1293.48, 238.481, 1320.15, 238.481, 1351.26, 235.519, 1371.85, 231.111, 1389.78, 217.741, 1397.04, 204.444, 1380.89, 202.926, 1358.67, 204.407, 1327.56, 214.778, 1302.37, 217.741, 1291.85, 217.778, 1269.78, 216.259, 1250.37, 211.852, 1217.93, 205.889, 1203.11, 207.37)
 
 [node name="Polygon2D6" type="Polygon2D" parent="Collector/Mouth"]
-position = Vector2(6.1035156e-05, -18.369995)
+position = Vector2(6.10352e-05, -18.37)
 scale = Vector2(0.37, 0.37)
 color = Color(0, 0, 0, 1)
-offset = Vector2(-1293.4814, -225.14813)
-polygon = PackedVector2Array(1192.7406, 211.8148, 1200.1481, 222.18518, 1213.4814, 232.55554, 1231.2592, 236.99998, 1266.8147, 238.48148, 1293.4814, 238.48148, 1320.1481, 238.48148, 1351.2592, 235.51851, 1371.8518, 231.11111, 1389.7777, 217.74072, 1397.037, 204.44444, 1380.8888, 202.92592, 1358.6666, 204.4074, 1327.5554, 214.77777, 1302.3702, 217.74072, 1291.8518, 217.77777, 1269.7777, 216.25925, 1250.3702, 211.85185, 1217.9258, 205.88889, 1203.111, 207.37036)
+offset = Vector2(-1293.48, -225.148)
+polygon = PackedVector2Array(1192.74, 211.815, 1200.15, 222.185, 1213.48, 232.556, 1231.26, 237, 1266.81, 238.481, 1293.48, 238.481, 1320.15, 238.481, 1351.26, 235.519, 1371.85, 231.111, 1389.78, 217.741, 1397.04, 204.444, 1380.89, 202.926, 1358.67, 204.407, 1327.56, 214.778, 1302.37, 217.741, 1291.85, 217.778, 1269.78, 216.259, 1250.37, 211.852, 1217.93, 205.889, 1203.11, 207.37)
 
 [node name="Tutorial" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -1357,7 +1672,6 @@ offset_left = 968.0
 offset_top = 369.0
 offset_right = 969.0
 offset_bottom = 385.0
-focus_behavior_recursive = 1
 mouse_filter = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_outline_size = 8
@@ -1384,7 +1698,7 @@ scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
 
 [node name="PlayerTeamates" type="Node2D" parent="Tutorial/Team" node_paths=PackedStringArray("TargetNode")]
-position = Vector2(986, 641.99994)
+position = Vector2(986, 642)
 script = ExtResource("6_c30nr")
 MoveOnReady = false
 Acceleration = 0.0
@@ -1393,17 +1707,34 @@ RotationScale = 0.0
 TargetNode = NodePath("../../../Collector/ArmTarget")
 
 [node name="Sprite" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
-position = Vector2(392.38043, 2.9802322e-08)
+position = Vector2(392.38, 2.98023e-08)
 scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
 
 [node name="Sprite2" type="Sprite2D" parent="Tutorial/Team/PlayerTeamates"]
-position = Vector2(-432.61945, 2.9802322e-08)
+position = Vector2(-432.619, 2.98023e-08)
 scale = Vector2(2.19, 2.19)
 texture = ExtResource("9_iold2")
 
 [node name="CardsContainer" type="Node2D" parent="."]
 unique_name_in_owner = true
+
+[node name="DeckCloseButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 869.0005
+offset_top = 870.0
+offset_right = 1022.527
+offset_bottom = 937.0
+focus_mode = 0
+theme_override_constants/outline_size = 23
+theme_override_fonts/font = ExtResource("8_t0f1v")
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_uoy1m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_4h1ww")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uoy1m")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_v8u1n")
+text = "X"
 
 [node name="GameWinScreen" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -1411,26 +1742,26 @@ visible = false
 position = Vector2(960, 228)
 
 [node name="Shadow" type="Sprite2D" parent="GameWinScreen"]
-position = Vector2(53.500076, 151.25002)
-scale = Vector2(27.265623, 16.367188)
+position = Vector2(53.5001, 151.25)
+scale = Vector2(27.2656, 16.3672)
 texture = SubResource("GradientTexture2D_4h1ww")
 
 [node name="tableBody" type="Sprite2D" parent="GameWinScreen"]
-modulate = Color(0.27058825, 0.69411767, 1, 1)
-position = Vector2(-3.147811, 303.0741)
-scale = Vector2(6.2955666, 24.85185)
+modulate = Color(0.270588, 0.694118, 1, 1)
+position = Vector2(-3.14781, 303.074)
+scale = Vector2(6.29557, 24.8519)
 texture = SubResource("AtlasTexture_xffmy")
 
 [node name="tableHeader" type="Sprite2D" parent="GameWinScreen"]
-modulate = Color(0.27058825, 0.69411767, 1, 1)
+modulate = Color(0.270588, 0.694118, 1, 1)
 position = Vector2(0, -89.465)
-scale = Vector2(4.2648997, 3.81)
+scale = Vector2(4.2649, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 
 [node name="tableHeader2" type="Sprite2D" parent="GameWinScreen"]
-modulate = Color(0.27058825, 0.69411767, 1, 1)
-position = Vector2(0, 718.00006)
-scale = Vector2(4.2648997, 3.81)
+modulate = Color(0.270588, 0.694118, 1, 1)
+position = Vector2(0, 718)
+scale = Vector2(4.2649, 3.81)
 texture = SubResource("AtlasTexture_lodxa")
 flip_v = true
 
@@ -1444,7 +1775,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_k5we2")
 [node name="Panel2" type="Panel" parent="GameWinScreen"]
 offset_left = -111.255
 offset_top = 370.0
-offset_right = 108.70501
+offset_right = 108.705
 offset_bottom = 638.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_k5we2")
 
@@ -1454,9 +1785,8 @@ clip_contents = false
 offset_top = -104.0
 offset_right = 1.0
 offset_bottom = -84.0
-focus_behavior_recursive = 1
 mouse_filter = 2
-theme_override_colors/default_color = Color(1, 0.68235296, 0, 1)
+theme_override_colors/default_color = Color(1, 0.682353, 0, 1)
 theme_override_constants/outline_size = 30
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
 theme_override_font_sizes/normal_font_size = 68
@@ -1473,24 +1803,23 @@ offset_left = -2.0
 offset_top = 11.0
 offset_right = 3.0
 offset_bottom = 31.0
-focus_behavior_recursive = 1
 mouse_filter = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 30
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
 theme_override_font_sizes/normal_font_size = 52
 bbcode_enabled = true
-text = "choose [wave][color=green]new card[/color][/wave] to [color=green][wave]deck"
+text = "[wave]choose a [color=green]new card"
 scroll_active = false
 autowrap_mode = 0
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="GameWinScreen"]
 unique_name_in_owner = true
-modulate = Color(0.99998605, 0.9999686, 0.99995184, 1)
-offset_left = -328.00003
+modulate = Color(0.99782556, 0.99510753, 0.9924982, 1)
+offset_left = -328.0
 offset_top = 679.0
-offset_right = 332.5228
+offset_right = 332.523
 offset_bottom = 758.0
 focus_mode = 0
 theme_override_constants/outline_size = 23
@@ -1504,7 +1833,7 @@ disabled = true
 text = "Continue"
 script = ExtResource("7_ds677")
 From = Color(1, 1, 1, 1)
-To = Color(0.92156863, 0.8235294, 0.7294118, 1)
+To = Color(0.921569, 0.823529, 0.729412, 1)
 Freq = 3.225
 
 [node name="NewCards" parent="GameWinScreen" instance=ExtResource("2_bgpyi")]
@@ -1553,20 +1882,18 @@ offset_left = -4789.0
 offset_top = -4689.0
 offset_right = 4733.0
 offset_bottom = 4833.0
-focus_behavior_recursive = 1
 mouse_filter = 2
-color = Color(0.014275229, 0.0142752165, 0.014275211, 1)
+color = Color(0.0142752, 0.0142752, 0.0142752, 1)
 metadata/_edit_lock_ = true
 
 [node name="DialogueText" type="RichTextLabel" parent="."]
 unique_name_in_owner = true
-z_index = 15
+z_index = 20
 clip_contents = false
 offset_left = 314.0
 offset_top = 278.79
 offset_right = 1623.0
 offset_bottom = 1753.79
-focus_behavior_recursive = 1
 mouse_filter = 2
 theme_override_constants/outline_size = 35
 theme_override_fonts/normal_font = ExtResource("8_t0f1v")
@@ -1579,44 +1906,6 @@ visible_characters = 0
 visible_ratio = 0.0
 metadata/_edit_lock_ = true
 
-[node name="MoveText" type="RichTextLabel" parent="."]
-unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0)
-z_index = 15
-clip_contents = false
-offset_left = 949.0
-offset_top = 648.0
-offset_right = 966.0
-offset_bottom = 703.0
-focus_behavior_recursive = 1
-mouse_filter = 2
-theme_override_constants/outline_size = 35
-theme_override_fonts/normal_font = ExtResource("8_t0f1v")
-theme_override_font_sizes/normal_font_size = 54
-bbcode_enabled = true
-text = "+24"
-scroll_active = false
-autowrap_mode = 0
-horizontal_alignment = 1
-
-[node name="Polygon2D" type="Polygon2D" parent="MoveText"]
-z_index = -1
-position = Vector2(12.999979, 24.999975)
-rotation = 0.7853982
-scale = Vector2(1.306, 1.306)
-color = Color(1, 0.47843137, 0.21960784, 1)
-offset = Vector2(5, -39)
-polygon = PackedVector2Array(-46.63965, 81.930756, -37.601563, 83.86749, -12.746948, 72.569916, 11, 56, 25.019226, 32.22145, 36.962402, 9.949097, 35.025696, -0.38012695, 24.050903, -1.6712646, 3.069641, 10.271881, -21, 24, -37.601563, 49.651978, -48.2536, 73.215485)
-
-[node name="Polygon2D2" type="Polygon2D" parent="MoveText"]
-z_index = -1
-position = Vector2(12.999979, 24.999975)
-rotation = 2.3561945
-scale = Vector2(1.306, 1.306)
-color = Color(1, 0.47843137, 0.21960784, 1)
-offset = Vector2(5, -39)
-polygon = PackedVector2Array(-46.63965, 81.930756, -37.601563, 83.86749, -12.746948, 72.569916, 11, 56, 25.019226, 32.22145, 36.962402, 9.949097, 35.025696, -0.38012695, 24.050903, -1.6712646, 3.069641, 10.271881, -21, 24, -37.601563, 49.651978, -48.2536, 73.215485)
-
 [node name="SFX" type="Node" parent="."]
 
 [node name="CollectorLaughSfx" type="AudioStreamPlayer" parent="SFX"]
@@ -1624,10 +1913,45 @@ stream = SubResource("AudioStreamRandomizer_ds677")
 volume_db = -1.0
 bus = &"SFX"
 
+[node name="NoisyKnock" type="AudioStreamPlayer" parent="SFX"]
+stream = ExtResource("12_ds677")
+volume_db = -5.0
+bus = &"SFX"
+
+[node name="TableMovingSFX" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_4h1ww")
+volume_db = -8.0
+pitch_scale = 0.67
+
+[node name="DeepWoosh" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_v8u1n")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="Woosh1sfx" type="AudioStreamPlayer" parent="SFX"]
+stream = ExtResource("15_k5we2")
+volume_db = -3.0
+pitch_scale = 0.7
+bus = &"SFX"
+
+[node name="DialogueSfx" type="AudioStreamPlayer" parent="SFX"]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_k5we2")
+
 [node name="DeckDeleteShow" parent="." instance=ExtResource("2_bgpyi")]
 unique_name_in_owner = true
 position = Vector2(960, 623)
 CanTake = false
+max_fan_angle = 0.0
+card_spacing = 220.615
+curve_y = 0.0
+
+[node name="DeckShow" parent="." instance=ExtResource("2_bgpyi")]
+unique_name_in_owner = true
+position = Vector2(960, 623)
+CanGive = false
 max_fan_angle = 0.0
 card_spacing = 220.615
 curve_y = 0.0
@@ -1642,8 +1966,48 @@ card_spacing = 220.615
 curve_y = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SelectedToDelete"]
+position = Vector2(0, -47.5)
 shape = SubResource("RectangleShape2D_uoy1m")
 
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+
+[node name="EndJar" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+modulate = Color(0.9999995, 0.9358794, 0.9255901, 1)
+z_index = 100
+position = Vector2(953, 633.86)
+scale = Vector2(3.005, 3.005)
+texture = ExtResource("8_rkksm")
+script = ExtResource("7_ds677")
+From = Color(1, 1, 1, 1)
+To = Color(0.999999, 0.8640828, 0.84227234, 1)
+Freq = 4.465
+
+[node name="Sprite2D" type="Sprite2D" parent="EndJar"]
+modulate = Color(1, 0.16862746, 0.101960786, 1)
+z_index = -1
+position = Vector2(2.662, 7.702)
+scale = Vector2(0.87, 0.87)
+texture = ExtResource("9_iold2")
+
+[node name="Vignette2" type="Sprite2D" parent="EndJar"]
+material = SubResource("ShaderMaterial_bkki6")
+position = Vector2(11.98, -14.414)
+scale = Vector2(0.4326123, 0.43261233)
+texture = SubResource("GradientTexture2D_ds677")
+
+[node name="Label" type="Label" parent="EndJar"]
+offset_left = -30.948418
+offset_top = 102.87521
+offset_right = 38.051582
+offset_bottom = 125.87521
+theme_override_fonts/font = ExtResource("8_t0f1v")
+theme_override_font_sizes/font_size = 19
+text = "The end"
+
 [connection signal="pressed" from="BG/TableContainer/Table2/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="BG/TableContainer/Table2/DeckButton" to="." method="_on_deck_button_pressed"]
 [connection signal="pressed" from="GameWinScreen/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="add_card" from="SelectedToDelete" to="." method="_on_selected_to_delete_add_card"]

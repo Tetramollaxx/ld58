@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=15 format=3 uid="uid://dv6dfefsl57n6"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_e1tdy"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_xn2yu"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_7pb8o"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_mun8r"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_17bqt"]
+[ext_resource type="Script" uid="uid://cs4ayn2lmypvl" path="res://Game/Tags/TagProfessionBonus.gd" id="6_iy2ie"]
+[ext_resource type="Script" uid="uid://b68ouj2jh77p" path="res://Game/Tags/TagShowVisualElement.gd" id="7_udfpw"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="8_rle4n"]
+
+[sub_resource type="Resource" id="Resource_8jr8b"]
+script = ExtResource("2_xn2yu")
+Age = 67
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_e1tdy"]
+script = ExtResource("3_7pb8o")
+profession = 3
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_xn2yu"]
+script = ExtResource("4_mun8r")
+card_worth = 2
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_7pb8o"]
+script = ExtResource("5_17bqt")
+Name = "Workaholic Builder"
+Description = "All Builder cards [color=green]gain +2 Worth"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[sub_resource type="Resource" id="Resource_mun8r"]
+script = ExtResource("6_iy2ie")
+profession = 3
+ValueToAdd = 2
+metadata/_custom_type_script = "uid://cs4ayn2lmypvl"
+
+[sub_resource type="Resource" id="Resource_17bqt"]
+script = ExtResource("7_udfpw")
+element_name = "Heart"
+metadata/_custom_type_script = "uid://b68ouj2jh77p"
+
+[resource]
+script = ExtResource("8_rle4n")
+Tags = Array[ExtResource("1_e1tdy")]([SubResource("Resource_8jr8b"), SubResource("Resource_e1tdy"), SubResource("Resource_xn2yu"), SubResource("Resource_7pb8o"), SubResource("Resource_mun8r"), SubResource("Resource_17bqt")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"

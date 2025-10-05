@@ -68,12 +68,12 @@ func AddCard(card: Card) -> void:
 	UpdateCards()
 
 
-func FreeCards() -> void:
+func FreeCards(play_anim : bool = true) -> void:
 	var to_delete: Array[Card] = Cards.duplicate()
 	for card in to_delete:
 		DelCard(card, false)
 	for card in to_delete:
-		await card.DelCard()
+		await card.DelCard(play_anim)
 	UpdateCards()
 
 

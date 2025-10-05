@@ -131,6 +131,6 @@ func get_implementers(method_name: String) -> Array:
 ## For example: Interactions.call_implementers("OnBattleStart", turn_number)
 ##
 ## Would automatically invoke OnBattleStart(turn_number) on all registered objects that have it
-func call_implementers(method_name: String, ...args: Array[Variant]):
+func call_implementers(method_name: String, args: Array[Variant]):
 	for i in get_implementers(method_name):
 		i.callv(method_name, args)

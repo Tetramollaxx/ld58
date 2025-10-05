@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=11 format=3 uid="uid://krdp75rm3sij"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_pcpjp"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="2_5tmsh"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_85v8u"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_cj3fp"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_ybdyx"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_lwvei"]
+
+[sub_resource type="Resource" id="Resource_3njyi"]
+script = ExtResource("2_85v8u")
+Age = 30
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_jmdch"]
+script = ExtResource("3_cj3fp")
+profession = 2
+randomize = true
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_577lx"]
+script = ExtResource("4_ybdyx")
+card_worth = 3
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_d71ni"]
+script = ExtResource("5_lwvei")
+Name = "Ordinary Person"
+Description = "A regular person; [color=purple]gains a random profession each time it is drawn"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[resource]
+script = ExtResource("2_5tmsh")
+Tags = Array[ExtResource("1_pcpjp")]([SubResource("Resource_3njyi"), SubResource("Resource_jmdch"), SubResource("Resource_577lx"), SubResource("Resource_d71ni")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"

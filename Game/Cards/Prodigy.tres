@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=13 format=3 uid="uid://c32w6aayyy72c"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_34fdu"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="2_cge81"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_rmyu3"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_3i6og"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_20yjh"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_6kyqg"]
+[ext_resource type="Script" uid="uid://cy2p7hnttnpg6" path="res://Game/Tags/TagAgeBonus.gd" id="6_3i6og"]
+
+[sub_resource type="Resource" id="Resource_u7ri0"]
+script = ExtResource("2_rmyu3")
+Age = 13
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_d7sn7"]
+script = ExtResource("3_3i6og")
+profession = 2
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_6mpkf"]
+script = ExtResource("4_20yjh")
+card_worth = 3
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_guhgp"]
+script = ExtResource("5_6kyqg")
+Name = "Prodigy"
+Description = "[color=green]Adds +2 Worth[/color] to all cards with age < 30"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[sub_resource type="Resource" id="Resource_20yjh"]
+script = ExtResource("6_3i6og")
+age_range = Vector2(0, 29)
+ValueToAdd = 2
+metadata/_custom_type_script = "uid://cy2p7hnttnpg6"
+
+[resource]
+script = ExtResource("2_cge81")
+Tags = Array[ExtResource("1_34fdu")]([SubResource("Resource_u7ri0"), SubResource("Resource_d7sn7"), SubResource("Resource_6mpkf"), SubResource("Resource_guhgp"), SubResource("Resource_20yjh")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"

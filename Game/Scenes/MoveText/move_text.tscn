@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3 uid="uid://b1wwmy57170qu"]
+
+[ext_resource type="FontFile" uid="uid://drbvm8g0cv38m" path="res://Game/Graphics/Fonts/CelticHand.ttf" id="1_l2efu"]
+[ext_resource type="Script" uid="uid://4xcercmv7pbb" path="res://Game/Scenes/MoveText/move_text.gd" id="2_u81u5"]
+
+[node name="MoveText" type="RichTextLabel"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+z_index = 15
+clip_contents = false
+offset_left = 949.0
+offset_top = 648.0
+offset_right = 966.0
+offset_bottom = 703.0
+mouse_filter = 2
+theme_override_constants/outline_size = 35
+theme_override_fonts/normal_font = ExtResource("1_l2efu")
+theme_override_font_sizes/normal_font_size = 54
+bbcode_enabled = true
+text = "+24"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+script = ExtResource("2_u81u5")
+
+[node name="Polygon2D" type="Polygon2D" parent="."]
+z_index = -1
+position = Vector2(13, 25)
+rotation = 0.785398
+scale = Vector2(0.936, 0.936)
+color = Color(1, 0.478431, 0.219608, 1)
+offset = Vector2(5, -39)
+polygon = PackedVector2Array(-46.6396, 81.9308, -37.6016, 83.8675, -12.7469, 72.5699, 11, 56, 25.0192, 32.2215, 36.9624, 9.9491, 35.0257, -0.380127, 24.0509, -1.67126, 3.06964, 10.2719, -21, 24, -37.6016, 49.652, -48.2536, 73.2155)
+
+[node name="Polygon2D2" type="Polygon2D" parent="."]
+z_index = -1
+position = Vector2(13, 25)
+rotation = 2.35619
+scale = Vector2(0.936, 0.936)
+color = Color(1, 0.478431, 0.219608, 1)
+offset = Vector2(5, -39)
+polygon = PackedVector2Array(-46.6396, 81.9308, -37.6016, 83.8675, -12.7469, 72.5699, 11, 56, 25.0192, 32.2215, 36.9624, 9.9491, 35.0257, -0.380127, 24.0509, -1.67126, 3.06964, 10.2719, -21, 24, -37.6016, 49.652, -48.2536, 73.2155)

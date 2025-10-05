@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EntityData" load_steps=15 format=3 uid="uid://ce5prtkivb1w6"]
+
+[ext_resource type="Script" uid="uid://spp71jaioy6b" path="res://Game/CMS/TagDefinition.gd" id="1_lg6w0"]
+[ext_resource type="Script" uid="uid://cth3owim6xfkb" path="res://Game/CMS/EntityData.gd" id="2_1ie85"]
+[ext_resource type="Script" uid="uid://cntdailippgoe" path="res://Game/Tags/TagCardAge.gd" id="2_kh6ae"]
+[ext_resource type="Script" uid="uid://cyegympq23yrj" path="res://Game/Tags/TagCardProfession.gd" id="3_30hxg"]
+[ext_resource type="Script" uid="uid://dfwb51oap1n25" path="res://Game/Tags/TagCardWorth.gd" id="4_gt02i"]
+[ext_resource type="Script" uid="uid://cfnjtv55j55jt" path="res://Game/Tags/TagTooltipData.gd" id="5_bphy0"]
+[ext_resource type="Script" uid="uid://cs4ayn2lmypvl" path="res://Game/Tags/TagProfessionBonus.gd" id="6_gt02i"]
+[ext_resource type="Script" uid="uid://b68ouj2jh77p" path="res://Game/Tags/TagShowVisualElement.gd" id="7_bphy0"]
+
+[sub_resource type="Resource" id="Resource_mv037"]
+script = ExtResource("2_kh6ae")
+Age = 67
+metadata/_custom_type_script = "uid://cntdailippgoe"
+
+[sub_resource type="Resource" id="Resource_hg3lf"]
+script = ExtResource("3_30hxg")
+metadata/_custom_type_script = "uid://cyegympq23yrj"
+
+[sub_resource type="Resource" id="Resource_oa6s2"]
+script = ExtResource("4_gt02i")
+card_worth = 2
+metadata/_custom_type_script = "uid://dfwb51oap1n25"
+
+[sub_resource type="Resource" id="Resource_uftb6"]
+script = ExtResource("5_bphy0")
+Name = "Workaholic Clerk"
+Description = "All Office cards [color=green]gain +2 Worth"
+metadata/_custom_type_script = "uid://cfnjtv55j55jt"
+
+[sub_resource type="Resource" id="Resource_f2bxd"]
+script = ExtResource("6_gt02i")
+ValueToAdd = 2
+metadata/_custom_type_script = "uid://cs4ayn2lmypvl"
+
+[sub_resource type="Resource" id="Resource_d4b6w"]
+script = ExtResource("7_bphy0")
+element_name = "Heart"
+metadata/_custom_type_script = "uid://b68ouj2jh77p"
+
+[resource]
+script = ExtResource("2_1ie85")
+Tags = Array[ExtResource("1_lg6w0")]([SubResource("Resource_mv037"), SubResource("Resource_hg3lf"), SubResource("Resource_oa6s2"), SubResource("Resource_uftb6"), SubResource("Resource_f2bxd"), SubResource("Resource_d4b6w")])
+metadata/_custom_type_script = "uid://cth3owim6xfkb"
